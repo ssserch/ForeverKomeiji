@@ -1,0 +1,3684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hola!!!!!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --face: #c0c0c0;
+      --hilite: #ffffff;
+      --light: #dfdfdf;
+      --shadow: #808080;
+      --dark: #0a0a0a;
+      --navy: #000080;
+      --title-a: #000080;
+      --title-b: #1084d0;
+      --title-ia: #808080;
+      --title-ib: #b5b5b5;
+
+      --bg: #000000;
+      --green: #00ff00;
+      --green-light: #7dff9b;
+      --green-dim: #004400;
+      --red: #ff1a1a;
+      --red98: #c00000;
+
+      --font-ui: 'Pixelify Sans', Tahoma, 'MS Sans Serif', sans-serif;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-term: 'VT323', monospace;
+
+      --bevel-out: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hilite);
+      --bevel-btn: inset -1px -1px var(--dark), inset 1px 1px var(--hilite), inset -2px -2px var(--shadow), inset 2px 2px var(--light);
+      --bevel-in: inset -1px -1px var(--hilite), inset 1px 1px var(--shadow), inset -2px -2px var(--light), inset 2px 2px var(--dark);
+      --bevel-pressed: inset -1px -1px var(--hilite), inset 1px 1px var(--dark), inset -2px -2px var(--light), inset 2px 2px var(--shadow);
+      --bevel-status: inset -1px -1px var(--hilite), inset 1px 1px var(--shadow);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      image-rendering: pixelated;
+    }
+
+    html {
+      height: 100%;
+      background-color: var(--bg);
+    }
+
+    body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: #000;
+      font-family: var(--font-ui);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    @keyframes blinkPrompt {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.22; }
+    }
+
+    /* bios */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      background-color: #000;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      padding: 28px 32px 48px;
+      font-family: var(--font-term);
+      color: #c0c0c0;
+    }
+
+    .start-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    .start-screen.hidden {
+      display: none;
+    }
+
+    .bios {
+      font-size: clamp(1.05rem, 2.2vw, 1.45rem);
+      line-height: 1.25;
+    }
+
+    .bios-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .bios-logo {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    .bios-logo .face-calm { display: none; }
+    .start-screen.calm .bios-logo .face-creepy { display: none; }
+    .start-screen.calm .bios-logo .face-calm { display: inline; }
+
+    .face-creepy {
+      animation: faceTwitch 2.3s steps(1) infinite;
+    }
+
+    @keyframes faceTwitch {
+      0%, 84%, 100% { transform: translate(0, 0); }
+      86% { transform: translate(1px, 0); }
+      88% { transform: translate(-1px, 1px); }
+      90% { transform: translate(0, 0); }
+      94% { transform: translate(1px, -1px); }
+      96% { transform: translate(0, 0); }
+    }
+
+    .face-eye {
+      animation: eyeFlicker 1.7s steps(1) infinite;
+    }
+
+    @keyframes eyeFlicker {
+      0%, 70%, 76%, 100% { opacity: 1; }
+      72% { opacity: 0; }
+      74% { opacity: 0.4; }
+    }
+
+    .bios p {
+      white-space: pre-wrap;
+      min-height: 1.25em;
+      position: relative;
+    }
+
+    .bios .lbl {
+      display: inline-block;
+      width: 25ch;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
+
+    .bios-cursor {
+      color: #c0c0c0;
+      margin-left: 1px;
+      animation: blinkPrompt 0.5s steps(2) infinite;
+    }
+
+    .bios p.glitch {
+      color: #fff;
+      text-shadow: 3px 0 rgba(255, 26, 26, 0.85), -3px 0 rgba(0, 255, 0, 0.85);
+      animation: lineGlitch 0.08s steps(2) infinite;
+    }
+
+    @keyframes lineGlitch {
+      0% { transform: translate(-4px, 0); clip-path: inset(0 0 45% 0); }
+      33% { transform: translate(5px, 1px); clip-path: inset(35% 0 0 0); }
+      66% { transform: translate(-2px, -1px); clip-path: inset(15% 0 25% 0); }
+      100% { transform: translate(0, 0); clip-path: none; }
+    }
+
+    .start-screen.glitching .bios {
+      animation: screenGlitch 0.12s steps(3) infinite;
+      will-change: transform;
+    }
+
+    @keyframes screenGlitch {
+      0% { transform: translate(0, 0) skewX(0); }
+      33% { transform: translate(-6px, 2px) skewX(-4deg); }
+      66% { transform: translate(5px, -1px) skewX(3deg); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .start-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .start-screen.glitching::after {
+      opacity: 1;
+      background:
+        linear-gradient(transparent 0 18%, rgba(255, 26, 26, 0.18) 18% 21%, transparent 21% 54%, rgba(0, 255, 0, 0.16) 54% 58%, transparent 58% 83%, rgba(255, 255, 255, 0.12) 83% 85%, transparent 85%);
+      animation: glitchBars 0.15s steps(3) infinite;
+    }
+
+    @keyframes glitchBars {
+      0% { transform: translateY(0); }
+      33% { transform: translateY(-14%); }
+      66% { transform: translateY(9%); }
+      100% { transform: translateY(0); }
+    }
+
+    .bios .ok { color: var(--green); }
+    .bios .warn { color: var(--red); }
+    .bios .hi { color: #fff; }
+
+    .start-prompt {
+      align-self: center;
+      font-family: var(--font-pixel);
+      font-size: clamp(0.8rem, 2.4vw, 1.25rem);
+      color: #fff;
+      letter-spacing: 1px;
+      text-align: center;
+      opacity: 0;
+      text-shadow: 2px 0 rgba(255, 26, 26, 0.55), -2px 0 rgba(0, 255, 0, 0.55);
+    }
+
+    .start-screen.ready .start-prompt {
+      opacity: 1;
+      animation: blinkPrompt 1.1s steps(2) infinite;
+    }
+
+    /* splash de carga */
+    .boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background-color: #000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      user-select: none;
+    }
+
+    .boot-splash.active {
+      display: flex;
+    }
+
+    .splash-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #ffffff;
+      animation: splashToRed var(--splash-ms, 1500ms) ease-in forwards;
+    }
+
+    .splash-spinner {
+      width: 26px;
+      height: 26px;
+      animation: spinSteps 0.8s steps(8) infinite;
+    }
+
+    @keyframes spinSteps {
+      to { transform: rotate(360deg); }
+    }
+
+    .splash-text {
+      font-family: var(--font-pixel);
+      font-size: clamp(0.85rem, 2.6vw, 1.2rem);
+      letter-spacing: 1px;
+    }
+
+    @keyframes splashToRed {
+      0% { color: #ffffff; }
+      100% { color: #8b0000; }
+    }
+
+    @keyframes splashRun {
+      from { left: -40%; }
+      to { left: 100%; }
+    }
+
+    /* escritorio */
+    .app-stage {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .app-stage.started {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .app-stage.flashing::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      pointer-events: none;
+      animation: bootFlash 0.4s steps(4) forwards;
+    }
+
+    @keyframes bootFlash {
+      0% { background-color: #ffffff; }
+      25% { background-color: #00ff00; }
+      50% { background-color: #000080; }
+      75% { background-color: rgba(0, 0, 0, 0.6); }
+      100% { background-color: transparent; }
+    }
+
+    #bgCanvas {
+      cursor: crosshair;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.85) 100%),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 255, 0, 0.035) 0px,
+          rgba(0, 255, 0, 0.035) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      pointer-events: none;
+      z-index: 2;
+      animation: crtFlicker 6s infinite;
+    }
+
+    @keyframes crtFlicker {
+      0%, 93%, 95%, 97%, 100% { opacity: 1; }
+      94% { opacity: 0.82; }
+      96% { opacity: 0.72; }
+    }
+
+    .desktop-icons {
+      position: fixed;
+      top: 14px;
+      left: 10px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .desk-icon {
+      width: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      color: #fff;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      text-align: center;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 2px;
+      outline: none;
+    }
+
+    .desk-icon svg {
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(1px 1px 0 #000);
+    }
+
+    .desk-icon span {
+      padding: 1px 3px;
+      line-height: 1.2;
+      text-shadow: 1px 1px 0 #000;
+      word-break: break-word;
+    }
+
+    .desk-icon:hover span,
+    .desk-icon:focus-visible span {
+      background-color: var(--navy);
+      outline: 1px dotted #fff;
+      text-shadow: none;
+    }
+
+    .desk-icon:hover svg,
+    .desk-icon:focus-visible svg {
+      filter: drop-shadow(1px 1px 0 #000) sepia(1) hue-rotate(190deg) saturate(4) brightness(0.8);
+    }
+
+    .rec-blink {
+      animation: blinkPrompt 0.9s steps(2) infinite;
+    }
+
+    .hud-corner {
+      position: fixed;
+      z-index: 15;
+      font-family: var(--font-term);
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      text-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      user-select: none;
+      line-height: 1.2;
+    }
+
+    .hud-bottom-left {
+      bottom: 14px;
+      left: 16px;
+      z-index: -1;
+      color: rgba(0, 255, 0, 0.7);
+      white-space: pre;
+      font-size: 1.05rem;
+      animation: hudBlink 1.2s steps(1) infinite;
+    }
+
+    @keyframes hudBlink {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0.2; }
+    }
+
+    .hud-bottom-right {
+      bottom: 14px;
+      right: 16px;
+      color: rgba(255, 26, 26, 0.7);
+      text-align: right;
+    }
+
+    .hud-top-right {
+      top: 15px;
+      right: 62px;
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      background-color: var(--red);
+      display: inline-block;
+      box-shadow: 0 0 8px var(--red);
+      animation: blinkPrompt 0.9s steps(2) infinite;
+    }
+
+    /* 98 */
+    .w98 {
+      background-color: var(--face);
+      box-shadow: var(--bevel-out), 5px 5px 0 rgba(0, 0, 0, 0.55);
+      padding: 3px;
+      color: #000;
+      font-family: var(--font-ui);
+      font-size: 14px;
+    }
+
+    .w98-title {
+      background: linear-gradient(90deg, var(--title-a), var(--title-b));
+      color: #fff;
+      min-height: 22px;
+      padding: 2px 3px 2px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      user-select: none;
+    }
+
+    .w98-title.is-inactive {
+      background: linear-gradient(90deg, var(--title-ia), var(--title-ib));
+      color: #d4d0c8;
+    }
+
+    .w98-title.is-draggable {
+      cursor: move;
+      touch-action: none;
+    }
+
+    .w98-title-text {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .w98-title-text svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .w98-ctrls {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .w98-ctrl {
+      width: 18px;
+      height: 16px;
+      background-color: var(--face);
+      box-shadow: var(--bevel-btn);
+      border: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .w98-ctrl.close {
+      margin-left: 2px;
+    }
+
+    .w98-ctrl:active {
+      box-shadow: var(--bevel-pressed);
+    }
+
+    .w98-ctrl:active svg {
+      transform: translate(1px, 1px);
+    }
+
+    .w98-ctrl svg {
+      display: block;
+    }
+
+    .btn98 {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      background-color: var(--face);
+      color: #000;
+      border: 0;
+      box-shadow: var(--bevel-btn);
+      min-width: 75px;
+      min-height: 24px;
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+
+    .btn98:active {
+      box-shadow: var(--bevel-pressed);
+      padding: 5px 11px 3px 13px;
+    }
+
+    .btn98:focus-visible {
+      outline: 1px dotted #000;
+      outline-offset: -5px;
+    }
+
+    .sunken {
+      box-shadow: var(--bevel-in);
+    }
+
+    .w98-scroll::-webkit-scrollbar {
+      width: 16px;
+      height: 16px;
+    }
+
+    .w98-scroll::-webkit-scrollbar-track {
+      background: repeating-conic-gradient(var(--hilite) 0% 25%, var(--face) 0% 50%) 0 0 / 2px 2px;
+    }
+
+    .w98-scroll::-webkit-scrollbar-thumb {
+      background-color: var(--face);
+      box-shadow: var(--bevel-btn);
+    }
+
+    .w98-scroll::-webkit-scrollbar-button:single-button {
+      background-color: var(--face);
+      box-shadow: var(--bevel-btn);
+      height: 16px;
+      width: 16px;
+    }
+
+    .w98-statusbar {
+      display: flex;
+      gap: 2px;
+      margin-top: 2px;
+      align-items: stretch;
+      font-size: 13px;
+    }
+
+    .status-field {
+      box-shadow: var(--bevel-status);
+      padding: 3px 6px;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-field.fit {
+      flex: 0 0 auto;
+    }
+
+    .secret-link {
+      display: block;
+      margin: 8px 2px 0 auto;
+      background: none;
+      border: 0;
+      padding: 2px 4px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--shadow);
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .secret-link:hover,
+    .secret-link:active {
+      color: var(--shadow);
+    }
+
+    .secret-link:focus-visible {
+      outline: 1px dotted var(--shadow);
+    }
+
+    /* principal */
+    .center-stack {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 10;
+      transition: max-width 0.15s steps(3);
+    }
+
+    .center-stack.is-maximized {
+      max-width: 1100px;
+    }
+
+    .is-minimized {
+      display: none !important;
+    }
+
+    .main-window {
+      animation: horrorGlitch 9s infinite;
+    }
+
+    @keyframes horrorGlitch {
+      0%, 93%, 95%, 97%, 100% {
+        transform: translate(0, 0);
+        filter: none;
+      }
+      94% {
+        transform: translate(-3px, 1px) skewX(-1deg);
+        filter: drop-shadow(3px 0 rgba(255, 26, 26, 0.65)) drop-shadow(-3px 0 rgba(0, 255, 0, 0.65));
+      }
+      96% {
+        transform: translate(2px, -1px);
+        filter: contrast(1.3);
+      }
+    }
+
+    .main-body {
+      padding: 14px;
+    }
+
+    .profile-card {
+      display: flex;
+      align-items: stretch;
+      gap: 20px;
+    }
+
+    .avatar-box {
+      width: 168px;
+      height: 168px;
+      flex-shrink: 0;
+      background-color: #000;
+      padding: 2px;
+      box-shadow: var(--bevel-in);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .stats-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      gap: 10px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .name-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .username {
+      font-family: var(--font-pixel);
+      font-size: clamp(1.25rem, 3vw, 1.85rem);
+      font-weight: normal;
+      letter-spacing: 1px;
+      line-height: 1;
+      padding: 2px 0;
+      color: transparent;
+      background-image: linear-gradient(90deg, #00ff00 0%, #00b000 20%, #005a00 50%, #00b000 80%, #00ff00 100%);
+      background-size: 240px 100%;
+      background-repeat: repeat-x;
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter:
+        drop-shadow(2px 0 0 #000)
+        drop-shadow(-2px 0 0 #000)
+        drop-shadow(0 2px 0 #000)
+        drop-shadow(0 -2px 0 #000)
+        drop-shadow(2px 2px 0 rgba(255, 255, 255, 0.7));
+      animation: nameFlow 2.4s linear infinite;
+    }
+
+    @keyframes nameFlow {
+      from { background-position: 0 0; }
+      to { background-position: 240px 0; }
+    }
+
+    .map-btn {
+      width: 34px;
+      height: 34px;
+      min-width: 0;
+      min-height: 0;
+      padding: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .map-btn:active {
+      padding: 6px 4px 4px 6px;
+    }
+
+    .map-btn svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .lcd {
+      background-color: #000;
+      box-shadow: var(--bevel-in);
+      padding: 4px 10px 2px;
+      font-family: var(--font-term);
+      color: var(--green);
+      text-shadow: 0 0 6px rgba(0, 255, 0, 0.55);
+    }
+
+    .countdown {
+      font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+      letter-spacing: 1px;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .progress-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .progress-label .pct {
+      font-family: var(--font-term);
+      font-size: 1.3rem;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 26px;
+      background-color: var(--hilite);
+      box-shadow: var(--bevel-in);
+      padding: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: repeating-linear-gradient(90deg, var(--navy) 0 8px, transparent 8px 10px);
+      position: relative;
+      transition: width 0.5s steps(5);
+    }
+
+    .progress-fill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(120, 200, 255, 0.75), transparent) no-repeat;
+      background-size: 50px 100%;
+      animation: progressSheen 2.6s steps(26) infinite;
+      -webkit-mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 10px);
+      mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 10px);
+    }
+
+    @keyframes progressSheen {
+      from { background-position: -50px 0; }
+      to { background-position: calc(100% + 50px) 0; }
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 8px;
+      height: 100%;
+      background-color: var(--title-b);
+      animation: blinkPrompt 1s steps(2) infinite;
+    }
+
+    .progress-fill.is-empty::after,
+    .progress-fill.is-full::after {
+      display: none;
+    }
+
+    .progress-fill.is-full {
+      background: repeating-linear-gradient(90deg, #008000 0 8px, transparent 8px 10px);
+    }
+
+    .bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      line-height: 1;
+      font-family: var(--font-pixel);
+      font-size: clamp(1rem, 2.4vw, 1.4rem);
+    }
+
+    .level-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .level-chip small {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: #404040;
+    }
+
+    .level-next .year-tag {
+      font-size: 0.6em;
+      color: #008000;
+      margin-left: 2px;
+    }
+
+    /* stats.fm */
+    .music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px;
+      min-height: 52px;
+    }
+
+    .statsfm-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 1 36%;
+      max-width: 36%;
+      min-width: 0;
+    }
+
+    .note-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .note-icon path {
+      fill: var(--shadow);
+    }
+
+    .note-icon.is-playing {
+      animation: noteBob 0.85s steps(2) infinite;
+    }
+
+    .note-icon.is-playing path {
+      fill: var(--navy);
+    }
+
+    @keyframes noteBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .statsfm-link {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      color: #000;
+      font-family: var(--font-ui);
+    }
+
+    .statsfm-link:hover .title-item {
+      color: var(--navy);
+      text-decoration: underline;
+    }
+
+    .album-cover-box {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      padding: 2px;
+      background-color: #000;
+      box-shadow: var(--bevel-in);
+      overflow: hidden;
+    }
+
+    .album-cover-box.hidden {
+      display: none;
+    }
+
+    .album-cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      image-rendering: auto;
+    }
+
+    .track-meta {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+      min-width: 0;
+      gap: 2px;
+    }
+
+    .marquee-viewport {
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .title-viewport {
+      width: 100%;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.1;
+      justify-content: flex-start;
+    }
+
+    .artist-viewport {
+      width: 100%;
+      font-size: 13px;
+      line-height: 1.1;
+      color: #404040;
+      justify-content: flex-start;
+    }
+
+    .artist-viewport.hidden {
+      display: none;
+    }
+
+    .lyrics-viewport {
+      flex: 0 1 auto;
+      justify-content: flex-start;
+    }
+
+    .marquee-viewport.fade-right {
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+    }
+
+    .marquee-viewport.fade-both {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .marquee-item {
+      display: inline-block;
+      white-space: nowrap;
+      color: inherit;
+    }
+
+    .marquee-item.is-inactive {
+      color: var(--shadow);
+      font-weight: 400;
+    }
+
+    .marquee-track.has-clone .marquee-item {
+      padding-right: 36px;
+    }
+
+    .marquee-clone {
+      display: none;
+    }
+
+    .marquee-track.has-clone .marquee-clone {
+      display: inline-block;
+    }
+
+    .lyrics-side {
+      font-size: 1.3rem;
+      color: var(--green-light);
+      flex: 1 1 64%;
+      min-width: 0;
+      min-height: 38px;
+      overflow: hidden;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 1px;
+    }
+
+    .lyric-quote {
+      flex-shrink: 0;
+      color: var(--green-light);
+      user-select: none;
+    }
+
+    .lyric-quote.hidden {
+      display: none;
+    }
+
+    .music-window {
+      background-color: #000;
+      color: var(--green);
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        inset -1px -1px #003300,
+        inset 1px 1px #00ff00,
+        inset -2px -2px #001a00,
+        inset 2px 2px #00aa00,
+        0 0 18px rgba(0, 255, 0, 0.22),
+        5px 5px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .music-window::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, rgba(0, 255, 0, 0.045) 0 1px, transparent 1px 3px);
+      pointer-events: none;
+    }
+
+    .music-window .w98-title {
+      background: linear-gradient(90deg, #00ff00 0%, #00a000 45%, #002200 100%);
+      color: #000;
+    }
+
+    .music-window .w98-title svg path {
+      fill: #000;
+    }
+
+    .live-tag {
+      font-family: var(--font-term);
+      font-size: 1.05rem;
+      font-weight: normal;
+      letter-spacing: 1px;
+      padding-right: 4px;
+      white-space: nowrap;
+    }
+
+    .live-tag .on { display: none; color: var(--green); text-shadow: 0 0 6px var(--green); }
+    .live-tag .off { color: #1f6f1f; }
+    .music-window:has(.note-icon.is-playing) .live-tag .on { display: inline; animation: blinkPrompt 1.2s steps(2) infinite; }
+    .music-window:has(.note-icon.is-playing) .live-tag .off { display: none; }
+
+    .music-window .statsfm-link {
+      color: var(--green);
+    }
+
+    .music-window .title-item {
+      color: var(--green);
+      text-shadow: 0 0 6px rgba(0, 255, 0, 0.6);
+    }
+
+    .music-window .statsfm-link:hover .title-item {
+      color: #b6ffb6;
+    }
+
+    .music-window .marquee-item.is-inactive {
+      color: #1f6f1f;
+      text-shadow: none;
+    }
+
+    .music-window .artist-viewport {
+      color: #3fbf5f;
+    }
+
+    .music-window .note-icon path {
+      fill: #1f6f1f;
+    }
+
+    .music-window .note-icon.is-playing path {
+      fill: var(--green);
+    }
+
+    .music-window .note-icon.is-playing {
+      filter: drop-shadow(0 0 4px rgba(0, 255, 0, 0.8));
+    }
+
+    .music-window .album-cover-box {
+      background-color: #000;
+      box-shadow: 0 0 0 1px var(--green), 0 0 8px rgba(0, 255, 0, 0.5);
+    }
+
+    .music-window .lcd {
+      background-color: #000;
+      box-shadow: inset 0 0 0 1px #00aa00, inset 0 0 16px rgba(0, 255, 0, 0.18);
+    }
+
+    .eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .eq i {
+      width: 3px;
+      height: 3px;
+      background-color: #1f6f1f;
+    }
+
+    .music-window:has(.note-icon.is-playing) .eq i {
+      background-color: var(--green);
+      box-shadow: 0 0 4px var(--green);
+      animation: eqBounce 0.9s steps(5) infinite;
+    }
+
+    .eq i:nth-child(2) { animation-duration: 0.7s !important; animation-delay: -0.3s !important; }
+    .eq i:nth-child(3) { animation-duration: 1.1s !important; animation-delay: -0.6s !important; }
+    .eq i:nth-child(4) { animation-duration: 0.8s !important; animation-delay: -0.2s !important; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 3px; }
+      50% { height: 16px; }
+    }
+
+    /* popups */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    #pollModal { z-index: 110; }
+
+    .popup-window {
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+      animation: popIn 0.12s steps(3);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .popup-body {
+      margin-top: 2px;
+      padding: 8px;
+      max-height: calc(100vh - 170px);
+      overflow-y: auto;
+    }
+
+    .listbox {
+      background-color: var(--hilite);
+      box-shadow: var(--bevel-in);
+      padding: 4px;
+    }
+
+    .quest-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    .quest-item {
+      padding: 9px 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px dotted var(--shadow);
+    }
+
+    .quest-item:last-child {
+      border-bottom: 0;
+    }
+
+    .quest-status {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      background-color: var(--hilite);
+      box-shadow: var(--bevel-in);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .quest-status svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .quest-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .quest-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .quest-item.is-done .quest-title {
+      color: #008000;
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+
+    .quest-item.is-failed .quest-title {
+      color: var(--red98);
+    }
+
+    .quest-desc {
+      font-size: 14px;
+      color: #303030;
+      line-height: 1.35;
+    }
+
+    /* encuesta */
+    .poll-window {
+      max-width: 680px;
+    }
+
+    .poll-frame {
+      background-color: var(--hilite);
+      box-shadow: var(--bevel-in);
+      padding: 6px;
+      min-height: 200px;
+      position: relative;
+    }
+
+    .poll-frame iframe {
+      display: block;
+      border: 0;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .poll-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 14px;
+      color: #404040;
+      pointer-events: none;
+    }
+
+    .poll-frame.is-loaded .poll-loading {
+      display: none;
+    }
+
+    .mini-progress {
+      width: 200px;
+      height: 18px;
+      background-color: var(--hilite);
+      box-shadow: var(--bevel-in);
+      padding: 3px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mini-progress::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      width: 50px;
+      background: repeating-linear-gradient(90deg, var(--navy) 0 8px, transparent 8px 10px);
+      animation: splashRun 1.3s steps(16) infinite;
+    }
+
+    .sound-btn {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 20;
+      width: 36px;
+      height: 30px;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sound-btn:active {
+      padding: 1px 0 0 1px;
+    }
+
+    .sound-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .sound-btn .snd-mute { display: none; }
+    .sound-btn.is-muted .snd-mute { display: inline; }
+    .sound-btn.is-muted .snd-waves { display: none; }
+
+    /* responsive */
+    @media (max-width: 1100px) {
+      .desktop-icons,
+      .hud-top-right,
+      .hud-bottom-right {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hud-bottom-left {
+        position: static;
+        margin-top: 4px;
+        font-size: 0.95rem;
+        white-space: pre-wrap;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 50px 8px 16px;
+      }
+
+      .profile-card {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .avatar-box {
+        width: 144px;
+        height: 144px;
+      }
+
+      .stats-panel {
+        width: 100%;
+      }
+
+      .top-row {
+        justify-content: center;
+      }
+
+      .music-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .statsfm-side,
+      .lyrics-side {
+        flex: none;
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .lyrics-side {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- pantalla de arranque -->
+  <div class="start-screen" id="startScreen" role="button" tabindex="0" aria-label="Clickea la pantalla para iniciar">
+    <div class="bios">
+      <div class="bios-head">
+        <svg class="bios-logo" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <g class="face-creepy">
+            <rect x="1" y="1" width="8" height="1" fill="#7a0000"/>
+            <rect x="11" y="1" width="4" height="1" fill="#7a0000"/>
+            <rect x="9" y="2" width="1" height="1" fill="#7a0000"/>
+            <rect x="1" y="1" width="1" height="13" fill="#7a0000"/>
+            <rect x="14" y="1" width="1" height="11" fill="#7a0000"/>
+            <rect x="15" y="12" width="1" height="3" fill="#7a0000"/>
+            <rect x="1" y="14" width="8" height="1" fill="#7a0000"/>
+            <rect x="9" y="15" width="6" height="1" fill="#7a0000"/>
+            <rect x="3" y="4" width="3" height="3" fill="#e8e8e8"/>
+            <rect x="4" y="6" width="1" height="1" fill="#000"/>
+            <rect x="5" y="7" width="1" height="2" fill="#8b0000"/>
+            <rect class="face-eye" x="10" y="5" width="2" height="1" fill="#ff1a1a"/>
+            <rect x="3" y="11" width="2" height="1" fill="#7a0000"/>
+            <rect x="5" y="10" width="2" height="1" fill="#7a0000"/>
+            <rect x="7" y="11" width="2" height="1" fill="#7a0000"/>
+            <rect x="9" y="10" width="2" height="1" fill="#7a0000"/>
+            <rect x="11" y="11" width="2" height="1" fill="#7a0000"/>
+            <rect x="12" y="12" width="1" height="1" fill="#7a0000"/>
+          </g>
+          <g class="face-calm">
+            <rect x="1" y="1" width="14" height="14" fill="#ffffff"/>
+            <rect x="2" y="2" width="12" height="12" fill="#000"/>
+            <rect x="4" y="5" width="2" height="2" fill="#ffffff"/>
+            <rect x="10" y="5" width="2" height="2" fill="#ffffff"/>
+            <rect x="4" y="10" width="1" height="1" fill="#ffffff"/>
+            <rect x="5" y="11" width="6" height="1" fill="#ffffff"/>
+            <rect x="11" y="10" width="1" height="1" fill="#ffffff"/>
+          </g>
+        </svg>
+        <div id="biosHeadLines"></div>
+      </div>
+      <div id="biosLines"></div>
+    </div>
+    <span class="start-prompt">clickea la pantalla</span>
+  </div>
+
+  <div class="boot-splash" id="bootSplash" aria-hidden="true">
+    <div class="splash-row">
+      <svg class="splash-spinner" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="7" y="0" width="2" height="3" fill="currentColor"/>
+        <rect x="11" y="2" width="3" height="2" fill="currentColor" opacity="0.88"/>
+        <rect x="13" y="7" width="3" height="2" fill="currentColor" opacity="0.75"/>
+        <rect x="11" y="12" width="3" height="2" fill="currentColor" opacity="0.62"/>
+        <rect x="7" y="13" width="2" height="3" fill="currentColor" opacity="0.5"/>
+        <rect x="2" y="12" width="3" height="2" fill="currentColor" opacity="0.38"/>
+        <rect x="0" y="7" width="3" height="2" fill="currentColor" opacity="0.26"/>
+        <rect x="2" y="2" width="3" height="2" fill="currentColor" opacity="0.15"/>
+      </svg>
+      <span class="splash-text">voy a quedarme</span>
+    </div>
+  </div>
+
+  <!-- audio en bucle -->
+  <audio id="bgAudio" src="Jeopardy.ogg" loop preload="auto"></audio>
+
+  <div class="app-stage" id="appStage">
+    <canvas id="bgCanvas"></canvas>
+    <div class="crt-overlay"></div>
+
+    <nav class="desktop-icons" aria-label="Escritorio">
+      <a class="desk-icon" href="https://discord.gg/MuErnarMzT" target="_blank" rel="noopener noreferrer" title="Unirse al servidor de Discord">
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#e8e8e8" d="M2 3h11v1h1v6h-1v1H7l-3 3v-3H2v-1H1V4h1z"/>
+          <path fill="#000080" d="M4 6h1v1H4zm3 0h1v1H7zm3 0h1v1h-1z"/>
+          <rect class="rec-blink" x="12" y="0" width="4" height="4" fill="#ff1a1a"/>
+        </svg>
+        <span>Cercania</span>
+      </a>
+      <a class="desk-icon" href="https://stats.fm/komeiji" target="_blank" rel="noopener noreferrer" title="stats.fm/komeiji">
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="1" y="1" width="14" height="14" fill="#c0c0c0"/>
+          <rect x="1" y="1" width="14" height="1" fill="#fff"/>
+          <rect x="1" y="1" width="1" height="14" fill="#fff"/>
+          <rect x="1" y="14" width="14" height="1" fill="#404040"/>
+          <rect x="14" y="1" width="1" height="14" fill="#404040"/>
+          <path fill="#000080" d="M7 3h2v1h2v1h1v2h-2V6H9v6H8v1H5v-1H4v-2h1V9h2z"/>
+        </svg>
+        <span>stats.fm</span>
+      </a>
+    </nav>
+
+    <div class="hud-corner hud-top-right">
+      <span class="rec-dot"></span>
+      <span>Aún vivo</span>
+    </div>
+    <div class="hud-corner hud-bottom-right" id="hudStatus">
+      sudo pacman -Rns me<br/>
+      :: Sincronizando las bases de datos de los paquetes..
+    </div>
+
+    <div class="center-stack" id="centerStack">
+      <!-- ventana principal -->
+      <main class="w98 main-window" id="mainWindow">
+        <div class="w98-title">
+          <span class="w98-title-text">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="2" width="14" height="10" fill="#c0c0c0"/>
+              <rect x="2" y="3" width="12" height="8" fill="#000"/>
+              <rect x="3" y="4" width="5" height="1" fill="#0f0"/>
+              <rect x="3" y="6" width="8" height="1" fill="#0f0"/>
+              <rect x="3" y="8" width="3" height="1" fill="#f22"/>
+              <rect x="5" y="12" width="6" height="1" fill="#808080"/>
+              <rect x="3" y="13" width="10" height="2" fill="#c0c0c0"/>
+            </svg>
+            ForeverKomeiji.sh
+          </span>
+        </div>
+
+        <div class="main-body">
+          <section class="profile-card">
+            <div class="avatar-box">
+              <img id="avatarImg" src="koishi-dance.gif" alt="Serchy" />
+            </div>
+
+            <div class="stats-panel">
+              <div class="top-row">
+                <div class="name-group">
+                  <h1 class="username" id="usernameText">Serchy</h1>
+                  <button type="button" class="btn98 map-btn" id="openMapBtn" aria-label="Abrir mapa de objetivos" title="Mapa de objetivos">
+                    <svg viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                      <path fill="#f4e7b0" d="M1 3h4v1h2v1h4V4h4v10h-4v-1H7v-1H5v1H1z"/>
+                      <path fill="#000" d="M1 3h4v1h2v1h4V4h4v10h-4v-1H7v-1H5v1H1V3zm1 1v8h3v-1h2v1h4v1h3V5h-3v1H7V5H5V4H2z"/>
+                      <path fill="#008000" d="M3 6h1v1H3zm2 2h1v1H5zm3-1h1v1H8z"/>
+                      <path fill="#c00000" d="M11 9h2v2h-2z"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="lcd countdown" id="countdownText" title="Tiempo restante">--d --h --m --s</div>
+              </div>
+
+              <div class="progress-group">
+                <div class="progress-label">
+                  <span id="progressLabel">Instalando legalidad...</span>
+                  <span class="pct" id="progressPercent">0.0000%</span>
+                </div>
+                <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="progress-fill is-empty" id="progressFill"></div>
+                </div>
+              </div>
+
+              <div class="bottom-row">
+                <span class="level-chip"><span id="currentLevelText">17</span><small>actual</small></span>
+                <span class="level-chip level-next">
+                  <small>siguiente</small>
+                  <span><span id="nextLevelText">18</span><span class="year-tag" id="yearSuffixText">/27</span></span>
+                </span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- reproductor -->
+      <section class="w98 music-window" id="musicWindow" aria-label="Actividad musical en vivo">
+        <div class="w98-title">
+          <span class="w98-title-text">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="#ffffff" d="M7 2h2v1h2v1h2v3h-2V6H9v7H8v1H4v-1H3v-2h1v-1h3V2z"/>
+            </svg>
+            REPRODUCTOR — stats.fm/komeiji
+          </span>
+          <span class="live-tag"><span class="on">● SPOTIFY</span><span class="off">○ SIN SEÑAL</span></span>
+        </div>
+
+        <div class="music-bar">
+          <div class="statsfm-side">
+            <svg class="note-icon" id="noteIcon" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M7 2h2v1h2v1h2v3h-2V6H9v7H8v1H4v-1H3v-2h1v-1h3V2z"/>
+            </svg>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+
+            <a class="statsfm-link" href="https://stats.fm/komeiji" target="_blank" rel="noopener noreferrer" title="stats.fm/komeiji">
+              <div class="album-cover-box hidden" id="albumCoverBox">
+                <img id="albumCoverImg" src="" alt="Portada del álbum" />
+              </div>
+
+              <div class="track-meta">
+                <div class="marquee-viewport title-viewport" id="titleViewport">
+                  <div class="marquee-track" id="titleTrack">
+                    <span class="marquee-item title-item is-inactive" id="statsfmTitleText">Inactivo</span>
+                    <span class="marquee-item title-item marquee-clone is-inactive" id="statsfmTitleTextClone" aria-hidden="true">Inactivo</span>
+                  </div>
+                </div>
+
+                <div class="marquee-viewport artist-viewport hidden" id="artistViewport">
+                  <div class="marquee-track" id="artistTrack">
+                    <span class="marquee-item artist-item" id="statsfmArtistText"></span>
+                    <span class="marquee-item artist-item marquee-clone" id="statsfmArtistTextClone" aria-hidden="true"></span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div class="lcd lyrics-side" id="lyricsBox">
+            <span class="lyric-quote hidden" id="lyricQuoteOpen">“</span>
+            <div class="marquee-viewport lyrics-viewport" id="lyricsViewport">
+              <div class="marquee-track" id="lyricsTrack">
+                <span class="marquee-item" id="lyricsText"></span>
+                <span class="marquee-item marquee-clone" id="lyricsTextClone" aria-hidden="true"></span>
+              </div>
+            </div>
+            <span class="lyric-quote hidden" id="lyricQuoteClose">”</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="hud-corner hud-bottom-left" id="hudTelemetry">&gt; ANALIZANDO EQUIPO...</div>
+    </div>
+
+    <!-- ventana de checks -->
+    <div class="modal-backdrop" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="winTitleText">
+      <div class="w98 popup-window" id="winWindow">
+        <div class="w98-title is-draggable">
+          <span class="w98-title-text">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="#f4e7b0" d="M1 3h4v1h2v1h4V4h4v10h-4v-1H7v-1H5v1H1z"/>
+              <path fill="#000" d="M1 3h4v1h2v1h4V4h4v10h-4v-1H7v-1H5v1H1V3zm1 1v8h3v-1h2v1h4v1h3V5h-3v1H7V5H5V4H2z"/>
+              <path fill="#c00000" d="M11 9h2v2h-2z"/>
+            </svg>
+            <span id="winTitleText">Registro</span>
+          </span>
+          <div class="w98-ctrls">
+            <button type="button" class="w98-ctrl close" data-close="map" aria-label="Cerrar ventana">
+              <svg width="8" height="7" viewBox="0 0 8 7" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="popup-body w98-scroll">
+          <div class="listbox">
+            <ul class="quest-list" id="questList"></ul>
+          </div>
+          <button type="button" class="secret-link" id="secretPollBtn">leeme.txt</button>
+        </div>
+
+        <div class="w98-statusbar">
+          <span class="status-field" id="statusSummary">1 / 6 COMPLETADOS</span>
+          <span class="status-field fit">SOLO LECTURA</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ventana q abre boton de encuesta -->
+    <div class="modal-backdrop" id="pollModal" role="dialog" aria-modal="true" aria-labelledby="pollTitleText">
+      <div class="w98 popup-window poll-window" id="pollWindow">
+        <div class="w98-title is-draggable">
+          <span class="w98-title-text">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="1" width="12" height="14" fill="#ffffff"/>
+              <rect x="4" y="3" width="2" height="2" fill="#008000"/>
+              <rect x="7" y="3" width="5" height="2" fill="#000"/>
+              <rect x="4" y="7" width="2" height="2" fill="#000080"/>
+              <rect x="7" y="7" width="5" height="2" fill="#000"/>
+              <rect x="4" y="11" width="2" height="2" fill="#c00000"/>
+              <rect x="7" y="11" width="5" height="2" fill="#000"/>
+            </svg>
+            <span id="pollTitleText">ForeverKomeiji</span>
+          </span>
+          <div class="w98-ctrls">
+            <button type="button" class="w98-ctrl close" data-close="poll" aria-label="Cerrar encuesta">
+              <svg width="8" height="7" viewBox="0 0 8 7" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="popup-body w98-scroll">
+          <div class="poll-frame" id="pollFrame">
+            <div class="poll-loading">
+              <span>Conectando con el servidor de votación...</span>
+              <div class="mini-progress"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="w98-statusbar">
+          <span class="status-field">Has encontrado mi amor hacia ti.</span>
+          <span class="status-field fit">1 voto por persona</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- boton de sonido -->
+    <button type="button" class="btn98 sound-btn" id="audioToggleBtn" title="Sonido: activado" aria-label="Alternar sonido">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#000" d="M1 6h3v4H1zm3 0h1V5h1V4h1V3h1v10H7v-1H6v-1H5v-1H4z"/>
+        <path class="snd-waves" fill="#000" d="M10 6h1v4h-1zm2-2h1v8h-1z"/>
+        <path class="snd-mute" fill="#c00000" d="M10 5h1v1h-1zm4 0h1v1h-1zm-3 1h1v1h-1zm2 0h1v1h-1zm-1 1h1v1h-1zm-1 1h1v1h-1zm2 0h1v1h-1zm-3 1h1v1h-1zm4 0h1v1h-1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    const CONFIG = {
+      username: "Serchy",
+      currentLevel: 17,
+      nextLevel: 18,
+      yearSuffix: "/27",
+      avatarUrl: "koishi-dance.gif",
+      startDate: "2026-11-25T00:00:00-05:00",
+      endDate: "2027-01-29T00:00:00-05:00",
+      statsfmUser: "komeiji",
+      items: [
+        {
+          title: "01. oxigeno",
+          description: "mi estomago se pudre, no funciono mi intento de este año.",
+          completed: true
+        },
+        {
+          title: "02. sv",
+          description: "lo tengo pendiente, dije que lo terminaria, perdon.",
+          completed: false
+        },
+        {
+          title: "03. amor",
+          description: "tomenlo como 'sin completar', no estoy hecho para esto.",
+          completed: false
+        },
+        {
+          title: "04. medicina",
+          description: "aun no, espero algún día finalmente medicarme.",
+          completed: false
+        },
+        {
+          title: "05. matematica",
+          description: "sin ser cripticos, necesito aprobar. minimo 11.",
+          completed: false
+        },
+        {
+          title: "06. rs (fama)",
+          description: "un escalon que intento subir.",
+          completed: false
+        }
+      ]
+    };
+
+    const ICONS = {
+      check: `
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#008000" d="M13 3h2v2h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H8v1H6v-1H5v-1H4V9H3V8H2V6h2v1h1v1h1v1h2V8h1V7h1V6h1V5h1V4h1V3z"/>
+        </svg>
+      `,
+      clock: `
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#000000" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2V1zm1 2v1H4v1H3v6h1v1h2v1h4v-1h2v-1h1V5h-1V4h-2V3H6z"/>
+          <path fill="#000080" d="M7 4h2v4h3v2H7V4z"/>
+        </svg>
+      `,
+      cross: `
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#c00000" d="M2 2h2v1h1v1h1v1h1v1h2V5h1V4h1V3h1V2h2v2h-1v1h-1v1h-1v1h-1v2h1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1H9v-1H7v1H6v1H5v1H4v1H2v-2h1v-1h1v-1h1V9h1V7H5V6H4V5H3V4H2V2z"/>
+        </svg>
+      `
+    };
+
+    const avatarImg = document.getElementById("avatarImg");
+    const usernameText = document.getElementById("usernameText");
+    const currentLevelText = document.getElementById("currentLevelText");
+    const nextLevelText = document.getElementById("nextLevelText");
+    const yearSuffixText = document.getElementById("yearSuffixText");
+    const countdownText = document.getElementById("countdownText");
+    const progressFill = document.getElementById("progressFill");
+    const questList = document.getElementById("questList");
+    const statusSummary = document.getElementById("statusSummary");
+
+    avatarImg.src = CONFIG.avatarUrl;
+    usernameText.textContent = CONFIG.username;
+    currentLevelText.textContent = CONFIG.currentLevel;
+    nextLevelText.textContent = CONFIG.nextLevel;
+    yearSuffixText.textContent = CONFIG.yearSuffix;
+
+    // audio en bucle
+    const bgAudio = document.getElementById("bgAudio");
+    const audioToggleBtn = document.getElementById("audioToggleBtn");
+    const AUDIO_CANDIDATES = ["Jeopardy.ogg", "jeopardy.ogg"];
+    let audioCandidateIndex = 0;
+
+    bgAudio.addEventListener("error", () => {
+      audioCandidateIndex++;
+      if (audioCandidateIndex < AUDIO_CANDIDATES.length) {
+        bgAudio.src = AUDIO_CANDIDATES[audioCandidateIndex];
+        bgAudio.load();
+        bgAudio.play().then(updateAudioBtn).catch(updateAudioBtn);
+      }
+    });
+
+    function updateAudioBtn() {
+      const off = bgAudio.paused || bgAudio.muted;
+      audioToggleBtn.classList.toggle("is-muted", off);
+      audioToggleBtn.title = off ? "Sonido: desactivado" : "Sonido: activado";
+    }
+
+    function toggleAudio() {
+      if (bgAudio.paused) {
+        startAudio();
+      } else {
+        bgAudio.pause();
+        updateAudioBtn();
+      }
+    }
+
+    function startAudio() {
+      bgAudio.muted = false;
+      bgAudio.volume = 0.8;
+      const playPromise = bgAudio.play();
+      if (playPromise !== undefined) {
+        playPromise.then(updateAudioBtn).catch(() => {
+          updateAudioBtn();
+        });
+      }
+    }
+
+    audioToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleAudio();
+    });
+
+    // slider
+    function createMarqueeController({ viewport, track, item, clone, speedPxPerSec = 42, pauseMs = 1400 }) {
+      let pauseTimer = null;
+      let activeAnim = null;
+      let runId = 0;
+
+      function stop() {
+        runId++;
+        if (pauseTimer) {
+          clearTimeout(pauseTimer);
+          pauseTimer = null;
+        }
+        if (activeAnim) {
+          activeAnim.cancel();
+          activeAnim = null;
+        }
+        track.style.transform = "translateX(0px)";
+        track.classList.remove("has-clone");
+        viewport.classList.remove("fade-right", "fade-both");
+      }
+
+      function setText(text) {
+        stop();
+        item.textContent = text;
+        clone.textContent = text;
+
+        if (!text) return;
+
+        const currentRun = runId;
+        requestAnimationFrame(() => {
+          if (currentRun !== runId) return;
+
+          const containerWidth = viewport.clientWidth;
+          const singleTextWidth = item.scrollWidth;
+
+          if (containerWidth <= 0 || singleTextWidth <= containerWidth + 2) {
+            return;
+          }
+
+          const gapPx = 36;
+          const totalTravel = singleTextWidth + gapPx;
+          const durationMs = Math.max(3200, (totalTravel / speedPxPerSec) * 1000);
+
+          track.classList.add("has-clone");
+          viewport.classList.add("fade-right");
+
+          function runCycle() {
+            if (currentRun !== runId) return;
+            viewport.classList.remove("fade-both");
+            viewport.classList.add("fade-right");
+            track.style.transform = "translateX(0px)";
+
+            pauseTimer = setTimeout(() => {
+              if (currentRun !== runId) return;
+              viewport.classList.remove("fade-right");
+              viewport.classList.add("fade-both");
+
+              activeAnim = track.animate(
+                [
+                  { transform: "translateX(0px)" },
+                  { transform: `translateX(-${totalTravel}px)` }
+                ],
+                {
+                  duration: durationMs,
+                  easing: "linear",
+                  fill: "forwards"
+                }
+              );
+
+              activeAnim.onfinish = () => {
+                if (currentRun !== runId) return;
+                if (activeAnim) {
+                  activeAnim.cancel();
+                  activeAnim = null;
+                }
+                runCycle();
+              };
+            }, pauseMs);
+          }
+
+          runCycle();
+        });
+      }
+
+      return { setText, stop };
+    }
+
+    // stats.fm en vivo
+    const noteIcon = document.getElementById("noteIcon");
+    const albumCoverBox = document.getElementById("albumCoverBox");
+    const albumCoverImg = document.getElementById("albumCoverImg");
+
+    const titleViewport = document.getElementById("titleViewport");
+    const titleTrack = document.getElementById("titleTrack");
+    const statsfmTitleText = document.getElementById("statsfmTitleText");
+    const statsfmTitleTextClone = document.getElementById("statsfmTitleTextClone");
+
+    const artistViewport = document.getElementById("artistViewport");
+    const artistTrack = document.getElementById("artistTrack");
+    const statsfmArtistText = document.getElementById("statsfmArtistText");
+    const statsfmArtistTextClone = document.getElementById("statsfmArtistTextClone");
+
+    const lyricQuoteOpen = document.getElementById("lyricQuoteOpen");
+    const lyricQuoteClose = document.getElementById("lyricQuoteClose");
+    const lyricsViewport = document.getElementById("lyricsViewport");
+    const lyricsTrack = document.getElementById("lyricsTrack");
+    const lyricsText = document.getElementById("lyricsText");
+    const lyricsTextClone = document.getElementById("lyricsTextClone");
+
+    const titleMarquee = createMarqueeController({
+      viewport: titleViewport,
+      track: titleTrack,
+      item: statsfmTitleText,
+      clone: statsfmTitleTextClone,
+      speedPxPerSec: 38,
+      pauseMs: 1400
+    });
+
+    const artistMarquee = createMarqueeController({
+      viewport: artistViewport,
+      track: artistTrack,
+      item: statsfmArtistText,
+      clone: statsfmArtistTextClone,
+      speedPxPerSec: 34,
+      pauseMs: 1600
+    });
+
+    const lyricsMarquee = createMarqueeController({
+      viewport: lyricsViewport,
+      track: lyricsTrack,
+      item: lyricsText,
+      clone: lyricsTextClone,
+      speedPxPerSec: 46,
+      pauseMs: 1100
+    });
+
+    let currentTrackKey = "";
+    let currentAlbumCoverUrl = "";
+    let trackBaseProgressMs = 0;
+    let trackSyncTimestamp = 0;
+    let lastApiProgressMs = -1;
+    let currentTrackDurationMs = 0;
+    let isCurrentlyPlaying = false;
+    let parsedSyncedLyrics = [];
+    let plainLyricsLines = [];
+    let currentLyricStr = "";
+    let lastDisplayedLyric = "";
+    let lastDisplayedLyricQuoted = false;
+    let lastDisplayedTitle = "Inactivo";
+    let lastDisplayedArtist = "";
+
+    albumCoverImg.addEventListener("error", () => {
+      albumCoverBox.classList.add("hidden");
+      if (lastDisplayedTitle) {
+        const savedTitle = lastDisplayedTitle;
+        const savedArtist = lastDisplayedArtist;
+        lastDisplayedTitle = "";
+        lastDisplayedArtist = "";
+        setTrackMetaDisplay(savedTitle, savedArtist, !isCurrentlyPlaying);
+      }
+    });
+
+    function setTrackMetaDisplay(titleStr, artistStr, isInactive) {
+      statsfmTitleText.classList.toggle("is-inactive", isInactive);
+      statsfmTitleTextClone.classList.toggle("is-inactive", isInactive);
+
+      if (titleStr !== lastDisplayedTitle) {
+        lastDisplayedTitle = titleStr;
+        titleMarquee.setText(titleStr);
+      }
+
+      if (isInactive || !artistStr) {
+        artistViewport.classList.add("hidden");
+        if (lastDisplayedArtist !== "") {
+          lastDisplayedArtist = "";
+          artistMarquee.setText("");
+        }
+      } else {
+        const wasHidden = artistViewport.classList.contains("hidden");
+        artistViewport.classList.remove("hidden");
+        if (wasHidden || artistStr !== lastDisplayedArtist) {
+          lastDisplayedArtist = artistStr;
+          artistMarquee.setText(artistStr);
+        }
+      }
+    }
+
+    function setLyricDisplay(displayText, withQuotes = false) {
+      if (displayText === lastDisplayedLyric && withQuotes === lastDisplayedLyricQuoted) return;
+      lastDisplayedLyric = displayText;
+      lastDisplayedLyricQuoted = withQuotes;
+
+      const showQuotes = Boolean(displayText) && withQuotes;
+      lyricQuoteOpen.classList.toggle("hidden", !showQuotes);
+      lyricQuoteClose.classList.toggle("hidden", !showQuotes);
+
+      lyricsMarquee.setText(displayText);
+    }
+
+    window.addEventListener("resize", () => {
+      if (lastDisplayedTitle) {
+        const t = lastDisplayedTitle;
+        const a = lastDisplayedArtist;
+        lastDisplayedTitle = "";
+        lastDisplayedArtist = "";
+        setTrackMetaDisplay(t, a, !isCurrentlyPlaying);
+      }
+      if (lastDisplayedLyric) {
+        const l = lastDisplayedLyric;
+        const q = lastDisplayedLyricQuoted;
+        lastDisplayedLyric = "";
+        setLyricDisplay(l, q);
+      }
+    });
+
+    function parseLRC(lrcContent) {
+      if (!lrcContent) return [];
+      const lines = lrcContent.split(/\r?\n/);
+      const result = [];
+      const timeTagRegex = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+
+      for (const raw of lines) {
+        const matches = [...raw.matchAll(timeTagRegex)];
+        if (matches.length === 0) continue;
+
+        const cleanText = raw.replace(timeTagRegex, "").trim();
+        if (!cleanText) continue;
+
+        for (const m of matches) {
+          const mins = parseInt(m[1], 10);
+          const secs = parseInt(m[2], 10);
+          const msRaw = m[3] || "";
+          let millis = 0;
+          if (msRaw.length === 1) millis = parseInt(msRaw, 10) * 100;
+          else if (msRaw.length === 2) millis = parseInt(msRaw, 10) * 10;
+          else if (msRaw.length >= 3) millis = parseInt(msRaw.slice(0, 3), 10);
+
+          const time = mins * 60 + secs + millis / 1000;
+          result.push({ time, text: cleanText });
+        }
+      }
+
+      return result.sort((a, b) => a.time - b.time);
+    }
+
+    async function fetchLyricsForTrack(artist, title, durationMs) {
+      parsedSyncedLyrics = [];
+      plainLyricsLines = [];
+      currentLyricStr = "";
+      setLyricDisplay("buscando letra...", false);
+
+      try {
+        const cleanTitle = title.replace(/\s*\(.*?\)\s*/g, "").replace(/\s*\[.*?\]\s*/g, "").trim() || title;
+        const primaryArtist = artist.split(",")[0].trim() || artist;
+        const targetSec = durationMs && durationMs > 0 ? Math.round(durationMs / 1000) : 0;
+
+        let bestMatch = null;
+
+        // busca exacto en lrclib
+        let urlGet = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(primaryArtist)}&track_name=${encodeURIComponent(cleanTitle)}`;
+        if (targetSec > 0) urlGet += `&duration=${targetSec}`;
+
+        const resGet = await fetch(urlGet);
+        if (resGet.ok) {
+          const d = await resGet.json();
+          if (d && (d.syncedLyrics || d.plainLyrics)) {
+            bestMatch = d;
+          }
+        }
+
+        // /search
+        if (!bestMatch || !bestMatch.syncedLyrics) {
+          const urlSearch = `https://lrclib.net/api/search?artist_name=${encodeURIComponent(primaryArtist)}&track_name=${encodeURIComponent(cleanTitle)}`;
+          const resSearch = await fetch(urlSearch);
+          if (resSearch.ok) {
+            let list = await resSearch.json();
+            if (!Array.isArray(list) || list.length === 0) {
+              const resFallback = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(primaryArtist + " " + cleanTitle)}`);
+              if (resFallback.ok) list = await resFallback.json();
+            }
+
+            if (Array.isArray(list) && list.length > 0) {
+              const syncedList = list.filter((x) => x.syncedLyrics);
+              if (syncedList.length > 0) {
+                if (targetSec > 0) {
+                  syncedList.sort((a, b) => Math.abs((a.duration || targetSec) - targetSec) - Math.abs((b.duration || targetSec) - targetSec));
+                }
+                bestMatch = syncedList[0];
+              } else if (!bestMatch) {
+                bestMatch = list.find((x) => x.plainLyrics) || list[0];
+              }
+            }
+          }
+        }
+
+        if (!isCurrentlyPlaying) {
+          setLyricDisplay("", false);
+          return;
+        }
+
+        if (bestMatch && bestMatch.syncedLyrics) {
+          parsedSyncedLyrics = parseLRC(bestMatch.syncedLyrics);
+        }
+        if (bestMatch && bestMatch.plainLyrics && parsedSyncedLyrics.length === 0) {
+          plainLyricsLines = bestMatch.plainLyrics
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter((l) => l.length > 0 && !l.startsWith("["));
+        }
+
+        if (parsedSyncedLyrics.length === 0 && plainLyricsLines.length === 0) {
+          setLyricDisplay("[ sin letra ]", false);
+        } else {
+          updateActiveLyricLine();
+        }
+      } catch {
+        setLyricDisplay(isCurrentlyPlaying ? "[ sin letra ]" : "", false);
+      }
+    }
+
+    function updateActiveLyricLine() {
+      if (!isCurrentlyPlaying) return;
+
+      const rawElapsedMs = trackBaseProgressMs + (Date.now() - trackSyncTimestamp);
+
+      if (parsedSyncedLyrics.length > 0) {
+        const lastLyricSec = parsedSyncedLyrics[parsedSyncedLyrics.length - 1].time;
+        const loopLengthSec = currentTrackDurationMs > 0
+          ? Math.max(currentTrackDurationMs / 1000, lastLyricSec + 4)
+          : lastLyricSec + 6;
+
+        const elapsedSec = (rawElapsedMs / 1000) % Math.max(10, loopLengthSec);
+
+        // intro
+        if (elapsedSec < parsedSyncedLyrics[0].time) {
+          if (currentLyricStr !== "♪") {
+            currentLyricStr = "♪";
+            setLyricDisplay("♪ ...", false);
+          }
+          return;
+        }
+
+        let chosen = parsedSyncedLyrics[0].text;
+        for (let i = 0; i < parsedSyncedLyrics.length; i++) {
+          if (elapsedSec >= parsedSyncedLyrics[i].time) {
+            chosen = parsedSyncedLyrics[i].text;
+          } else {
+            break;
+          }
+        }
+
+        if (chosen !== currentLyricStr) {
+          currentLyricStr = chosen;
+          setLyricDisplay(chosen, true);
+        }
+      } else if (plainLyricsLines.length > 0) {
+        const idx = Math.floor(rawElapsedMs / 4000) % plainLyricsLines.length;
+        const chosen = plainLyricsLines[idx];
+        if (chosen !== currentLyricStr) {
+          currentLyricStr = chosen;
+          setLyricDisplay(chosen, true);
+        }
+      }
+    }
+
+    setInterval(updateActiveLyricLine, 350);
+
+    function extractAlbumImage(trackObj) {
+      if (!trackObj) return "";
+      if (Array.isArray(trackObj.albums) && trackObj.albums.length > 0 && trackObj.albums[0]?.image) {
+        return trackObj.albums[0].image;
+      }
+      if (trackObj.album?.image) {
+        return trackObj.album.image;
+      }
+      if (typeof trackObj.image === "string") {
+        return trackObj.image;
+      }
+      return "";
+    }
+
+    function setInactiveMusicState() {
+      isCurrentlyPlaying = false;
+      currentTrackKey = "";
+      currentAlbumCoverUrl = "";
+      lastApiProgressMs = -1;
+      parsedSyncedLyrics = [];
+      plainLyricsLines = [];
+      currentLyricStr = "";
+
+      noteIcon.classList.remove("is-playing");
+      albumCoverBox.classList.add("hidden");
+      albumCoverImg.removeAttribute("src");
+      setTrackMetaDisplay("Inactivo", "", true);
+      setLyricDisplay("", false);
+    }
+
+    async function fetchStatsFmLive() {
+      const user = encodeURIComponent(CONFIG.statsfmUser);
+      let liveTrack = null;
+
+      // endpoint
+      try {
+        const res = await fetch(`https://api.stats.fm/api/v1/users/${user}/streams/current`, {
+          cache: "no-store"
+        });
+        if (res.ok) {
+          const json = await res.json();
+          const item = json?.item;
+          if (item && item.track && item.isPlaying !== false) {
+            const artists = Array.isArray(item.track.artists) && item.track.artists.length > 0
+              ? item.track.artists.map((a) => a.name).join(", ")
+              : "Desconocido";
+
+            liveTrack = {
+              artist: artists,
+              name: item.track.name || "Sin título",
+              coverUrl: extractAlbumImage(item.track),
+              progressMs: typeof item.progressMs === "number" && item.progressMs > 0 ? item.progressMs : 0,
+              durationMs: typeof item.track.durationMs === "number" ? item.track.durationMs : 0
+            };
+          }
+        }
+      } catch {}
+
+      // respaldo
+      if (!liveTrack) {
+        try {
+          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(`https://stats.fm/${CONFIG.statsfmUser}`)}`;
+          const resProxy = await fetch(proxyUrl);
+          if (resProxy.ok) {
+            const dataProxy = await resProxy.json();
+            if (dataProxy && dataProxy.contents) {
+              const doc = new DOMParser().parseFromString(dataProxy.contents, "text/html");
+              const nextDataEl = doc.getElementById("__NEXT_DATA__");
+              if (nextDataEl) {
+                const nextJson = JSON.parse(nextDataEl.textContent);
+                const pageProps = nextJson?.props?.pageProps || {};
+                const current = pageProps.currentStream || pageProps.initialData?.currentStream;
+                if (current && current.track && current.isPlaying !== false) {
+                  liveTrack = {
+                    artist: current.track.artists?.map((a) => a.name).join(", ") || "Desconocido",
+                    name: current.track.name || "Sin título",
+                    coverUrl: extractAlbumImage(current.track),
+                    progressMs: typeof current.progressMs === "number" && current.progressMs > 0 ? current.progressMs : 0,
+                    durationMs: typeof current.track.durationMs === "number" ? current.track.durationMs : 0
+                  };
+                }
+              }
+            }
+          }
+        } catch {}
+      }
+
+      // nada en vivo
+      if (!liveTrack) {
+        setInactiveMusicState();
+        return;
+      }
+
+      const newKey = `${liveTrack.artist}::${liveTrack.name}`;
+      const isNewSong = newKey !== currentTrackKey;
+
+      isCurrentlyPlaying = true;
+      currentTrackDurationMs = liveTrack.durationMs;
+
+      if (isNewSong) {
+        currentTrackKey = newKey;
+        trackBaseProgressMs = liveTrack.progressMs;
+        trackSyncTimestamp = Date.now();
+        lastApiProgressMs = liveTrack.progressMs;
+        fetchLyricsForTrack(liveTrack.artist, liveTrack.name, liveTrack.durationMs);
+      } else if (liveTrack.progressMs > 0 && liveTrack.progressMs !== lastApiProgressMs) {
+        const estimatedNowMs = trackBaseProgressMs + (Date.now() - trackSyncTimestamp);
+        if (Math.abs(liveTrack.progressMs - estimatedNowMs) > 3500) {
+          trackBaseProgressMs = liveTrack.progressMs;
+          trackSyncTimestamp = Date.now();
+        }
+        lastApiProgressMs = liveTrack.progressMs;
+      }
+
+      noteIcon.classList.add("is-playing");
+
+      const hadCover = !albumCoverBox.classList.contains("hidden");
+      const hasCover = Boolean(liveTrack.coverUrl);
+
+      if (hasCover) {
+        if (currentAlbumCoverUrl !== liveTrack.coverUrl) {
+          currentAlbumCoverUrl = liveTrack.coverUrl;
+          albumCoverImg.src = liveTrack.coverUrl;
+        }
+        albumCoverBox.classList.remove("hidden");
+      } else {
+        currentAlbumCoverUrl = "";
+        albumCoverBox.classList.add("hidden");
+      }
+
+      if (hadCover !== hasCover) {
+        lastDisplayedTitle = "";
+        lastDisplayedArtist = "";
+      }
+
+      setTrackMetaDisplay(liveTrack.name, liveTrack.artist, false);
+    }
+
+    fetchStatsFmLive();
+    setInterval(fetchStatsFmLive, 7000);
+
+    // cuenta regresiva
+    const startMs = new Date(CONFIG.startDate).getTime();
+    const endMs = new Date(CONFIG.endDate).getTime();
+    let lastExpiredState = null;
+
+    function renderQuestList(isExpired) {
+      questList.innerHTML = "";
+      let completedCount = 0;
+
+      CONFIG.items.slice(0, 6).forEach((item) => {
+        if (item.completed) completedCount++;
+
+        const li = document.createElement("li");
+        li.className = "quest-item";
+
+        let iconMarkup = ICONS.clock;
+        if (item.completed) {
+          li.classList.add("is-done");
+          iconMarkup = ICONS.check;
+        } else if (isExpired) {
+          li.classList.add("is-failed");
+          iconMarkup = ICONS.cross;
+        }
+
+        li.innerHTML = `
+          <div class="quest-status" aria-hidden="true">${iconMarkup}</div>
+          <div class="quest-content">
+            <div class="quest-title">${item.title}</div>
+            <p class="quest-desc">${item.description}</p>
+          </div>
+        `;
+
+        questList.appendChild(li);
+      });
+
+      statusSummary.textContent = `${completedCount} / 6 COMPLETADOS`;
+    }
+
+    const progressBar = document.getElementById("progressBar");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressLabel = document.getElementById("progressLabel");
+    const BLOCK_PX = 10;
+    let lastPercent = 0;
+
+    const dateFmt = { day: "2-digit", month: "2-digit", year: "numeric" };
+    progressBar.title = `Inicio: ${new Date(startMs).toLocaleDateString("es", dateFmt)} — Fin: ${new Date(endMs).toLocaleDateString("es", dateFmt)}`;
+
+    function paintProgress(percent) {
+      lastPercent = percent;
+      const inner = Math.max(0, progressBar.clientWidth - 8);
+      const totalBlocks = Math.max(1, Math.floor((inner + 2) / BLOCK_PX));
+      let filled = Math.floor((percent / 100) * totalBlocks);
+      if (percent > 0 && filled === 0) filled = 1;
+      if (percent >= 100) filled = totalBlocks;
+
+      progressFill.style.width = filled > 0 ? `${filled * BLOCK_PX - 2}px` : "0px";
+      progressFill.classList.toggle("is-empty", filled === 0);
+      progressFill.classList.toggle("is-full", percent >= 100);
+      progressBar.setAttribute("aria-valuenow", percent.toFixed(2));
+    }
+
+    window.addEventListener("resize", () => paintProgress(lastPercent));
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function updateProgressAndTimer() {
+      const now = Date.now();
+      const remaining = Math.max(0, endMs - now);
+      const isExpired = remaining === 0;
+
+      const totalDuration = Math.max(1, endMs - startMs);
+      const elapsed = Math.min(totalDuration, Math.max(0, now - startMs));
+      const percent = isExpired ? 100 : (elapsed / totalDuration) * 100;
+
+      paintProgress(percent);
+      progressPercent.textContent = `${percent.toFixed(4)}%`;
+      progressLabel.textContent = isExpired
+        ? `${CONFIG.nextLevel} veces sin exito.`
+        : `Guardando ${CONFIG.nextLevel}...`;
+
+      const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((remaining / (1000 * 60)) % 60);
+      const seconds = Math.floor((remaining / 1000) % 60);
+
+      countdownText.textContent = `${days}d ${pad2(hours)}h ${pad2(minutes)}m ${pad2(seconds)}s`;
+
+      if (lastExpiredState !== isExpired) {
+        lastExpiredState = isExpired;
+        renderQuestList(isExpired);
+      }
+    }
+
+    updateProgressAndTimer();
+    setInterval(updateProgressAndTimer, 1000);
+
+    // telemetria
+    const hudTelemetry = document.getElementById("hudTelemetry");
+    const hudStatus = document.getElementById("hudStatus");
+    const HORROR_NOTES = [
+      "context: context canceled",
+      ":: Sincronizando las bases de datos de los paquetes...",
+      "error: no se pudo preparar la operación (no se pudieron satisfacer las dependencias)",
+      "error: no se pudo terminar la operación (no existe un inicio ni final)",
+      "zsh: parse error near `me'"
+    ];
+
+    setInterval(() => {
+      if (Math.random() < 0.35) {
+        const msg = HORROR_NOTES[Math.floor(Math.random() * HORROR_NOTES.length)];
+        hudStatus.innerHTML = `sudo pacman -S gunimporter<br/>${msg}`;
+      }
+    }, 1800);
+
+    // datos
+    function detectOS(ua) {
+      let m;
+      if (/Windows NT 10/.test(ua)) return "Windows 10/11";
+      if (/Windows NT 6\.3/.test(ua)) return "Windows 8.1";
+      if (/Windows NT 6\.1/.test(ua)) return "Windows 7";
+      if ((m = ua.match(/Android ([\d.]+)/))) return `Android ${m[1]}`;
+      if ((m = ua.match(/(?:iPhone|iPad|iPod).*? OS ([\d_]+)/))) return `iOS ${m[1].replace(/_/g, ".")}`;
+      if ((m = ua.match(/Mac OS X ([\d_.]+)/))) return `macOS ${m[1].replace(/_/g, ".")}`;
+      if (/CrOS/.test(ua)) return "ChromeOS";
+      if (/Linux/.test(ua)) return /x86_64|amd64/i.test(ua) ? "Linux x86_64" : (/aarch64|arm/i.test(ua) ? "Linux ARM" : "Linux");
+      return "Desconocido";
+    }
+
+    function detectBrowser(ua) {
+      let m;
+      if ((m = ua.match(/Edg\/(\d+)/))) return `Edge ${m[1]}`;
+      if ((m = ua.match(/OPR\/(\d+)/))) return `Opera ${m[1]}`;
+      if ((m = ua.match(/Firefox\/(\d+)/))) return `Firefox ${m[1]}`;
+      if ((m = ua.match(/Chrome\/(\d+)/))) return `Chrome ${m[1]}`;
+      if ((m = ua.match(/Version\/(\d+).*Safari/))) return `Safari ${m[1]}`;
+      return "Desconocido";
+    }
+
+    function detectGPU() {
+      try {
+        const c = document.createElement("canvas");
+        const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+        if (!gl) return null;
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        let r = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+        const angle = r.match(/^ANGLE \((.*)\)$/);
+        if (angle) {
+          const parts = angle[1].split(", ");
+          r = parts[1] || parts[0];
+        }
+        r = r
+          .replace(/\(0x[0-9a-f]+\)/gi, "")
+          .replace(/\s*(Direct3D|OpenGL|Vulkan|Metal).*$/i, "")
+          .replace(/\((TM|R)\)/gi, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        return r.length > 34 ? r.slice(0, 33) + "…" : r;
+      } catch {
+        return null;
+      }
+    }
+
+    const deviceInfo = {
+      os: detectOS(navigator.userAgent),
+      browser: detectBrowser(navigator.userAgent),
+      gpu: detectGPU(),
+      battery: null
+    };
+
+    function renderDeviceInfo() {
+      const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} núcleos` : "?";
+      const ram = navigator.deviceMemory ? ` · RAM ≥${navigator.deviceMemory} GB` : "";
+      const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
+      let tz = "";
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
+
+      const lines = [
+        "Tu me recuerdas a...",
+        `SO   : ${deviceInfo.os}`,
+        `NAV  : ${deviceInfo.browser}`,
+        `CPU  : ${cores}${ram}`
+      ];
+      if (deviceInfo.gpu) lines.push(`GPU  : ${deviceInfo.gpu}`);
+      lines.push(`PANT : ${screen.width}x${screen.height} @${dpr}x`);
+      lines.push(`ZONA : ${navigator.language || "?"}${tz ? " · " + tz : ""}`);
+      if (deviceInfo.battery) lines.push(`BAT  : ${deviceInfo.battery}`);
+
+      hudTelemetry.textContent = lines.join("\n");
+    }
+
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      navigator.userAgentData
+        .getHighEntropyValues(["platform", "platformVersion", "architecture", "bitness", "model"])
+        .then((d) => {
+          if (d.platform === "Windows" && d.platformVersion) {
+            const major = parseInt(d.platformVersion.split(".")[0], 10);
+            deviceInfo.os = major >= 13 ? "Windows 11" : "Windows 10";
+          } else if (d.platform === "Android" && d.model) {
+            deviceInfo.os = `${deviceInfo.os} · ${d.model}`;
+          }
+          if (d.architecture && !/Android|iOS/.test(deviceInfo.os) && !/x86_64|ARM/.test(deviceInfo.os)) {
+            deviceInfo.os += ` ${d.architecture === "x86" ? (d.bitness === "64" ? "x64" : "x86") : d.architecture}`;
+          }
+          renderDeviceInfo();
+        })
+        .catch(() => {});
+    }
+
+    if (navigator.getBattery) {
+      navigator.getBattery().then((b) => {
+        const update = () => {
+          deviceInfo.battery = `${Math.round(b.level * 100)}%${b.charging ? " (cargando)" : ""}`;
+          renderDeviceInfo();
+        };
+        update();
+        b.addEventListener("levelchange", update);
+        b.addEventListener("chargingchange", update);
+      }).catch(() => {});
+    }
+
+    renderDeviceInfo();
+    window.addEventListener("resize", renderDeviceInfo);
+
+    // como cuando te vuelves mainstream
+    const WINDOWS = {
+      map: { backdrop: document.getElementById("mapModal"), win: document.getElementById("winWindow") },
+      poll: { backdrop: document.getElementById("pollModal"), win: document.getElementById("pollWindow") }
+    };
+    const openStack = [];
+
+    function openWin(key) {
+      const w = WINDOWS[key];
+      if (!w) return;
+      w.win.style.transform = "";
+      w.win._dx = 0;
+      w.win._dy = 0;
+      w.backdrop.classList.add("active");
+      const idx = openStack.indexOf(key);
+      if (idx !== -1) openStack.splice(idx, 1);
+      openStack.push(key);
+      if (key === "poll") loadPoll();
+    }
+
+    function closeWin(key) {
+      const w = WINDOWS[key];
+      if (!w) return;
+      w.backdrop.classList.remove("active");
+      const idx = openStack.indexOf(key);
+      if (idx !== -1) openStack.splice(idx, 1);
+    }
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeWin(btn.dataset.close));
+    });
+
+    Object.entries(WINDOWS).forEach(([key, w]) => {
+      w.backdrop.addEventListener("click", (e) => {
+        if (e.target === w.backdrop) closeWin(key);
+      });
+    });
+
+    document.getElementById("openMapBtn").addEventListener("click", () => openWin("map"));
+
+    // link
+    document.getElementById("secretPollBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openWin("poll");
+    });
+
+    let pollLoaded = false;
+    function loadPoll() {
+      if (pollLoaded) return;
+      pollLoaded = true;
+      const pollFrame = document.getElementById("pollFrame");
+      const iframe = document.createElement("iframe");
+      iframe.src = "https://strawpoll.com/r/r3vaAb5Y?embed=1&transparent=1";
+      iframe.title = "2027";
+      iframe.width = "100%";
+      iframe.height = "640";
+      iframe.allow = "clipboard-write";
+      iframe.addEventListener("load", () => pollFrame.classList.add("is-loaded"));
+      pollFrame.appendChild(iframe);
+
+      const s = document.createElement("script");
+      s.src = "https://strawpoll.com/embed.js";
+      s.async = true;
+      document.body.appendChild(s);
+    }
+
+    // arrastrar popups
+    document.querySelectorAll(".w98-title.is-draggable").forEach((bar) => {
+      const win = bar.closest(".w98");
+      let dragging = false;
+      let sx = 0;
+      let sy = 0;
+
+      bar.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".w98-ctrl")) return;
+        dragging = true;
+        sx = e.clientX - (win._dx || 0);
+        sy = e.clientY - (win._dy || 0);
+        bar.setPointerCapture(e.pointerId);
+      });
+
+      bar.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        win._dx = e.clientX - sx;
+        win._dy = e.clientY - sy;
+        win.style.transform = `translate(${win._dx}px, ${win._dy}px)`;
+      });
+
+      const stop = () => { dragging = false; };
+      bar.addEventListener("pointerup", stop);
+      bar.addEventListener("pointercancel", stop);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && openStack.length > 0) {
+        closeWin(openStack[openStack.length - 1]);
+      }
+    });
+
+    const KOISHI_BASE = "https://ssserch.com/dailykoishi/";
+    const KOISHI_EXT = "jpg";
+    const KOISHI_TOTAL = 100;
+    const KOISHI_AHEAD = 8;
+    const KOISHI_AHEAD_SLOW = 2;
+    const KOISHI_MAX_LOADS = 40;
+    const KOISHI_MAX_LOADS_SLOW = 8;
+    const KOISHI_MIN_TO_RECYCLE = 4;
+    const KOISHI_AVOID_RECENT = 10;
+    const THUMB_MAX_W = 230;
+    const THUMB_MAX_H = 165;
+
+    const koishiReady = [];
+    const koishiSeen = [];
+    const koishiRecent = [];
+    const koishiQueue = shuffledNumbers(KOISHI_TOTAL);
+    let koishiLoads = 0;
+    let koishiLoading = false;
+
+    function shuffledNumbers(total) {
+      const arr = Array.from({ length: total }, (_, i) => i + 1);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function makeThumbnail(img) {
+      const ratio = Math.min(THUMB_MAX_W / img.naturalWidth, THUMB_MAX_H / img.naturalHeight, 1);
+      const w = Math.max(84, Math.round(img.naturalWidth * ratio));
+      const h = Math.max(60, Math.round(img.naturalHeight * ratio));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const thumb = document.createElement("canvas");
+      thumb.width = Math.round(w * dpr);
+      thumb.height = Math.round(h * dpr);
+      const tctx = thumb.getContext("2d");
+      tctx.imageSmoothingEnabled = true;
+      tctx.imageSmoothingQuality = "high";
+      tctx.drawImage(img, 0, 0, thumb.width, thumb.height);
+      return { img: thumb, w, h };
+    }
+
+    function koishiLimits() {
+      const conn = navigator.connection;
+      const slow = conn && (conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || ""));
+      return slow
+        ? { ahead: KOISHI_AHEAD_SLOW, max: KOISHI_MAX_LOADS_SLOW }
+        : { ahead: KOISHI_AHEAD, max: KOISHI_MAX_LOADS };
+    }
+
+    async function refillKoishi() {
+      if (koishiLoading) return;
+      koishiLoading = true;
+      const { ahead, max } = koishiLimits();
+      try {
+        while (koishiReady.length < ahead && koishiLoads < max && koishiQueue.length > 0 && !document.hidden) {
+          const n = koishiQueue.shift();
+          try {
+            const img = await loadImage(`${KOISHI_BASE}${n}.${KOISHI_EXT}`);
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              koishiReady.push({ ...makeThumbnail(img), n, name: `W75_${n}.${KOISHI_EXT.toUpperCase()}` });
+              koishiLoads++;
+            }
+          } catch {
+          }
+        }
+      } finally {
+        koishiLoading = false;
+      }
+    }
+
+    function startKoishiLoader() {
+      refillKoishi();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refillKoishi();
+    });
+
+    // img pa ventana nueva, primero las nuevas
+    function nextKoishiImage() {
+      let entry = koishiReady.shift();
+
+      if (entry) {
+        koishiSeen.push(entry);
+      } else if (koishiSeen.length >= KOISHI_MIN_TO_RECYCLE) {
+        const avoid = new Set(koishiRecent.slice(-Math.min(KOISHI_AVOID_RECENT, koishiSeen.length - 1)));
+        const pool = koishiSeen.filter((e) => !avoid.has(e.n));
+        const source = pool.length > 0 ? pool : koishiSeen;
+        entry = source[Math.floor(Math.random() * source.length)];
+      }
+
+      if (entry) {
+        koishiRecent.push(entry.n);
+        if (koishiRecent.length > KOISHI_AVOID_RECENT) koishiRecent.shift();
+      }
+
+      refillKoishi();
+      return entry || null;
+    }
+
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let pointerPos = null;
+    function trackPointer(e) {
+      pointerPos = e.target === canvas ? { x: e.clientX, y: e.clientY } : null;
+    }
+    document.addEventListener("pointermove", trackPointer);
+    document.addEventListener("pointerdown", trackPointer);
+    document.addEventListener("mouseout", (e) => {
+      if (!e.relatedTarget) pointerPos = null;
+    });
+
+    function pointerHits(win) {
+      return pointerPos !== null &&
+        pointerPos.x >= win.x && pointerPos.x <= win.x + win.w &&
+        pointerPos.y >= win.y && pointerPos.y <= win.y + win.h;
+    }
+
+    let W = 0;
+    let H = 0;
+
+    const TARGET_COORD = { lon: -70.2536, lat: -18.0146 };
+
+    const TARGET_REGION = [
+      [-71.22, -17.35],
+      [-70.65, -16.95],
+      [-70.10, -16.82],
+      [-69.52, -17.25],
+      [-69.46, -17.98],
+      [-70.38, -18.35],
+      [-70.92, -17.88],
+      [-71.22, -17.35]
+    ];
+
+    const CONTINENTS = [
+      [
+        [-77.5, 7.5], [-75.5, 10.5], [-71.5, 12.2], [-62.0, 10.5], [-50.0, 1.5],
+        [-35.0, -6.0], [-38.5, -13.0], [-41.0, -22.0], [-48.5, -26.5], [-53.5, -33.5],
+        [-58.0, -38.0], [-65.0, -42.0], [-68.0, -52.0], [-70.0, -55.2], [-74.5, -52.5],
+        [-73.5, -42.0], [-71.6, -33.0], [-70.6, -24.0], [-70.38, -18.35], [-71.22, -17.35],
+        [-73.5, -16.2], [-76.2, -14.0], [-77.1, -12.0], [-79.0, -8.1], [-81.3, -4.6],
+        [-80.1, 0.5], [-78.0, 4.0], [-77.5, 7.5]
+      ],
+      [
+        [-168, 65], [-162, 70], [-135, 70], [-110, 73], [-85, 70], [-65, 62],
+        [-55, 52], [-64, 44], [-74, 40], [-81, 25], [-84, 30], [-90, 29],
+        [-97, 26], [-96, 19], [-87, 21], [-88, 16], [-83, 10], [-78, 8],
+        [-85, 11], [-92, 15], [-105, 20], [-110, 24], [-114, 31], [-118, 34],
+        [-123, 38], [-124, 48], [-136, 58], [-152, 60], [-165, 60]
+      ],
+      [
+        [-45, 60], [-20, 70], [-18, 81], [-45, 83], [-60, 76], [-52, 68]
+      ],
+      [
+        [-9, 37], [-9, 43], [-2, 48], [2, 51], [8, 54], [10, 58], [5, 61],
+        [15, 68], [28, 71], [40, 67], [58, 68], [60, 55], [40, 45], [29, 41],
+        [24, 38], [16, 38], [12, 44], [5, 43], [0, 39], [-6, 36]
+      ],
+      [
+        [-6, 50], [-5, 58], [0, 58], [1, 52], [-2, 50]
+      ],
+      [
+        [-6, 35], [10, 37], [25, 32], [33, 31], [43, 12], [51, 11], [41, -2],
+        [40, -15], [35, -25], [28, -33], [18, -34], [15, -26], [12, -16],
+        [12, -5], [9, 4], [2, 6], [-8, 5], [-17, 15], [-16, 21], [-10, 30]
+      ],
+      [
+        [44, -25], [49, -13], [50, -16], [47, -25]
+      ],
+      [
+        [29, 41], [40, 42], [52, 38], [60, 55], [60, 68], [85, 73], [115, 74],
+        [145, 71], [175, 66], [162, 56], [142, 53], [135, 43], [128, 35],
+        [121, 39], [122, 31], [115, 22], [108, 21], [109, 12], [103, 2],
+        [98, 16], [90, 22], [85, 19], [80, 8], [77, 8], [72, 21], [67, 25],
+        [56, 26], [48, 30], [56, 22], [53, 15], [44, 13], [35, 29], [35, 36]
+      ],
+      [
+        [130, 32], [136, 35], [141, 41], [144, 44], [140, 42], [139, 36], [131, 31]
+      ],
+      [
+        [114, -22], [122, -17], [131, -12], [136, -12], [142, -11], [149, -20],
+        [153, -28], [150, -37], [141, -38], [136, -34], [129, -32], [115, -34], [113, -26]
+      ],
+      [
+        [173, -35], [178, -38], [174, -41], [167, -46], [171, -44], [174, -41]
+      ],
+      [
+        [-180, -72], [-120, -74], [-60, -65], [-30, -75], [30, -70],
+        [90, -68], [150, -71], [180, -72], [180, -85], [-180, -85]
+      ]
+    ];
+
+    const REGIONAL_BORDERS = [
+      [[-81.3, -4.6], [-79.0, -4.4], [-75.2, -0.1], [-70.0, -4.2], [-70.5, -9.5], [-68.7, -12.5], [-69.5, -15.2], [-69.1, -17.3], [-69.46, -17.98]],
+      [[-69.46, -17.98], [-68.5, -21.0], [-67.0, -24.5], [-70.0, -33.0]]
+    ];
+
+    const CODE_CHARS = "0123456789ABCDEFﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ$#%&@*";
+    const DANGER_WORDS = ["DEL", "0x00", "PURGE", "ERR", "WIPE", "NULL", "DEAD"];
+    let rainDrops = [];
+    const fontSize = 15;
+
+    function initRain() {
+      const cols = Math.ceil(W / fontSize);
+      rainDrops = [];
+      for (let i = 0; i < cols; i++) {
+        rainDrops.push({
+          x: i * fontSize,
+          y: Math.random() * -H,
+          speed: 1.6 + Math.random() * 3.8,
+          length: 8 + Math.floor(Math.random() * 18),
+          isDanger: Math.random() < 0.16,
+          seed: Math.floor(Math.random() * 1000)
+        });
+      }
+    }
+
+    let ghostWindows = [];
+    let particles = [];
+    let lastSpawnTime = 0;
+    const MAX_PARTICLES = 900;
+
+    function spawnGhostWindow() {
+      const barH = 18;
+      const pad = 3;
+      let contentW = 140 + Math.floor(Math.random() * 110);
+      let contentH = 85 + Math.floor(Math.random() * 80);
+      let imgObj = null;
+      let tag = ["SYS_0x" + Math.floor(Math.random() * 999).toString(16).toUpperCase(), "NODE.DAT", "MEM_BLK", "DIR_NULL", "TRACE.LOG"][Math.floor(Math.random() * 5)];
+
+      const entry = nextKoishiImage();
+      if (entry) {
+        imgObj = entry.img;
+        tag = entry.name;
+        contentW = entry.w;
+        contentH = entry.h;
+      }
+
+      const w = contentW + pad * 2;
+      const h = contentH + barH + pad * 2;
+      const margin = 22;
+      const x = margin + Math.random() * Math.max(20, W - w - margin * 2);
+      const y = margin + Math.random() * Math.max(20, H - h - margin * 2);
+
+      ghostWindows.push({
+        x,
+        y,
+        w,
+        h,
+        barH,
+        pad,
+        contentW,
+        contentH,
+        img: imgObj,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        state: "alive",
+        timer: 0,
+        aliveDuration: 1.5 + Math.random() * 2.1,
+        attackDuration: 0.2 + Math.random() * 0.12, // seg q dura el glitch antes de romperse
+        lines: Array.from({ length: 12 }, () => 0.2 + Math.random() * 0.8),
+        tag
+      });
+    }
+
+    function shatterWindow(win) {
+      if (particles.length >= MAX_PARTICLES) {
+        particles.splice(0, 200);
+      }
+
+      const step = 9;
+      for (let px = 0; px <= win.w; px += step) {
+        for (let py = 0; py <= win.h; py += step) {
+          const isBorder = px < step || px > win.w - step || py < step || py > win.h - step || py < win.barH + 2;
+          if (!isBorder && Math.random() > 0.32) continue;
+
+          const angle = Math.atan2(py - win.h / 2, px - win.w / 2) + (Math.random() - 0.5) * 0.8;
+          const speed = 0.6 + Math.random() * 3.4;
+
+          particles.push({
+            x: win.x + px,
+            y: win.y + py,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.4,
+            size: Math.random() < 0.6 ? 3 : 5,
+            life: 1.0,
+            decay: 0.016 + Math.random() * 0.022,
+            color: Math.random() < 0.7 ? "#ff1a1a" : (Math.random() < 0.5 ? "#c0c0c0" : "#1084d0")
+          });
+        }
+      }
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initRain();
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function projectLonLat(lon, lat, centerLon, centerLat, scale) {
+      const x = W * 0.5 + (lon - centerLon) * scale;
+      const y = H * 0.5 - (lat - centerLat) * scale * 1.12;
+      return [x, y];
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    let startAnimTime = 0;
+    let prevFrameTime = 0;
+    let hasStarted = false;
+
+    function render(now) {
+      if (!hasStarted) return;
+
+      requestAnimationFrame(render);
+
+      try {
+        const dt = Math.min(0.05, (now - prevFrameTime) / 1000);
+        prevFrameTime = now;
+        const elapsedSec = (now - startAnimTime) / 1000;
+
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, W, H);
+
+        const introDuration = 3.6;
+        const introProgress = Math.min(1, elapsedSec / introDuration);
+        const introEased = easeInOutCubic(introProgress);
+
+        const zoomWave = (Math.cos(elapsedSec * 0.48 - 1.75) + 1) * 0.5;
+        const unzoomPull = (1 - zoomWave) * 0.48 * introEased;
+
+        const loopAngle = elapsedSec * 0.42;
+        const orbitLon = Math.sin(loopAngle) * (3.5 + (1 - zoomWave) * 4.5) * introEased;
+        const orbitLat = Math.sin(loopAngle * 2) * (1.8 + (1 - zoomWave) * 2.2) * introEased;
+
+        const baseTargetLon = TARGET_COORD.lon * (1 - unzoomPull) + (-34) * unzoomPull;
+        const baseTargetLat = TARGET_COORD.lat * (1 - unzoomPull) + (-4) * unzoomPull;
+
+        const centerLon = (0 + (baseTargetLon - 0) * introEased) + orbitLon;
+        const centerLat = (4 + (baseTargetLat - 4) * introEased) + orbitLat;
+
+        const baseScale = Math.min(W / 360, H / 180) * 1.25;
+        const dynamicZoom = 0.25 + zoomWave * 4.35;
+        const zoomFactor = 1 + introEased * dynamicZoom;
+        const scale = baseScale * zoomFactor;
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(0, 255, 0, 0.08)";
+        const gridStep = 10;
+
+        for (let lon = -180; lon <= 180; lon += gridStep) {
+          const [gx] = projectLonLat(lon, 0, centerLon, centerLat, scale);
+          if (gx >= -50 && gx <= W + 50) {
+            ctx.beginPath();
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, H);
+            ctx.stroke();
+          }
+        }
+        for (let lat = -80; lat <= 80; lat += gridStep) {
+          const [, gy] = projectLonLat(0, lat, centerLon, centerLat, scale);
+          if (gy >= -50 && gy <= H + 50) {
+            ctx.beginPath();
+            ctx.moveTo(0, gy);
+            ctx.lineTo(W, gy);
+            ctx.stroke();
+          }
+        }
+
+        ctx.strokeStyle = "rgba(0, 255, 0, 0.42)";
+        ctx.fillStyle = "rgba(0, 42, 0, 0.28)";
+        ctx.lineWidth = 1.5;
+
+        for (const poly of CONTINENTS) {
+          ctx.beginPath();
+          for (let i = 0; i < poly.length; i++) {
+            const [px, py] = projectLonLat(poly[i][0], poly[i][1], centerLon, centerLat, scale);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(0, 255, 0, 0.45)";
+        ctx.lineWidth = 1.2;
+        for (const line of REGIONAL_BORDERS) {
+          ctx.beginPath();
+          for (let i = 0; i < line.length; i++) {
+            const [px, py] = projectLonLat(line[i][0], line[i][1], centerLon, centerLat, scale);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        const glowAlpha = 0.36 + Math.sin(elapsedSec * 2.5) * 0.1;
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < TARGET_REGION.length; i++) {
+          const [rx, ry] = projectLonLat(TARGET_REGION[i][0], TARGET_REGION[i][1], centerLon, centerLat, scale);
+          if (i === 0) ctx.moveTo(rx, ry);
+          else ctx.lineTo(rx, ry);
+        }
+        ctx.closePath();
+        ctx.fillStyle = `rgba(125, 255, 155, ${glowAlpha.toFixed(2)})`;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "#9effb5";
+        ctx.stroke();
+        ctx.restore();
+
+        const [tx, ty] = projectLonLat(TARGET_COORD.lon, TARGET_COORD.lat, centerLon, centerLat, scale);
+        ctx.save();
+        ctx.strokeStyle = "rgba(125, 255, 155, 0.2)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(tx, 0);
+        ctx.lineTo(tx, ty - 26);
+        ctx.moveTo(tx, ty + 26);
+        ctx.lineTo(tx, H);
+        ctx.moveTo(0, ty);
+        ctx.lineTo(tx - 26, ty);
+        ctx.moveTo(tx + 26, ty);
+        ctx.lineTo(W, ty);
+        ctx.stroke();
+        ctx.restore();
+
+        const pulse = (elapsedSec * 1.6) % 1;
+        ctx.strokeStyle = `rgba(125, 255, 155, ${(1 - pulse) * 0.75})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 10 + pulse * 52, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ff1a1a";
+        ctx.lineWidth = 1.6;
+        const crossSize = 18;
+        ctx.beginPath();
+        ctx.moveTo(tx - crossSize, ty);
+        ctx.lineTo(tx + crossSize, ty);
+        ctx.moveTo(tx, ty - crossSize);
+        ctx.lineTo(tx, ty + crossSize);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#9effb5";
+        ctx.strokeRect(tx - 11, ty - 11, 22, 22);
+
+        ctx.font = "15px 'VT323', monospace";
+        ctx.fillStyle = "#9effb5";
+        ctx.fillText("mi amor hacia ti", tx + 18, ty - 7);
+        ctx.fillStyle = "#ff3b3b";
+        ctx.fillText("18°00'52\"S 70°15'13\"W", tx + 18, ty + 10);
+
+        ctx.font = `${fontSize}px 'VT323', monospace`;
+        for (let i = 0; i < rainDrops.length; i++) {
+          const drop = rainDrops[i];
+          drop.y += drop.speed;
+
+          if (drop.y - drop.length * fontSize > H) {
+            drop.y = Math.random() * -180;
+            drop.speed = 1.6 + Math.random() * 3.8;
+            drop.isDanger = Math.random() < 0.16;
+          }
+
+          for (let j = 0; j < drop.length; j++) {
+            const charY = drop.y - j * fontSize;
+            if (charY < -fontSize || charY > H + fontSize) continue;
+
+            const alpha = (1 - j / drop.length) * (drop.isDanger ? 0.52 : 0.34);
+            if (j === 0) {
+              ctx.fillStyle = drop.isDanger ? "rgba(255, 50, 50, 0.85)" : "rgba(180, 255, 180, 0.72)";
+            } else {
+              ctx.fillStyle = drop.isDanger
+                ? `rgba(255, 26, 26, ${alpha.toFixed(2)})`
+                : `rgba(0, 255, 0, ${alpha.toFixed(2)})`;
+            }
+
+            if (drop.isDanger && j === 1 && (i % 3 === 0)) {
+              const word = DANGER_WORDS[(i + drop.seed) % DANGER_WORDS.length];
+              ctx.fillText(word, drop.x, charY);
+            } else {
+              const idx = Math.floor((drop.seed + j * 7 + elapsedSec * 12) % CODE_CHARS.length);
+              ctx.fillText(CODE_CHARS[idx], drop.x, charY);
+            }
+          }
+        }
+
+        if (now - lastSpawnTime > 650 && ghostWindows.length < 10) {
+          spawnGhostWindow();
+          lastSpawnTime = now;
+        }
+
+        for (let i = ghostWindows.length - 1; i >= 0; i--) {
+          const win = ghostWindows[i];
+          win.timer += dt;
+          win.x += win.vx;
+          win.y += win.vy;
+
+          if (win.state === "alive" && (win.timer >= win.aliveDuration || pointerHits(win))) {
+            win.state = "attacked";
+            win.timer = 0;
+          } else if (win.state === "attacked" && win.timer >= win.attackDuration) {
+            shatterWindow(win);
+            ghostWindows.splice(i, 1);
+            continue;
+          }
+
+          const isAttacked = win.state === "attacked";
+          const shakeX = isAttacked ? (Math.random() - 0.5) * 10 : 0;
+          const shakeY = isAttacked ? (Math.random() - 0.5) * 10 : 0;
+          const wx = Math.round(win.x + shakeX);
+          const wy = Math.round(win.y + shakeY);
+
+          ctx.fillStyle = isAttacked ? "rgba(120, 0, 0, 0.8)" : "rgba(192, 192, 192, 0.82)";
+          ctx.fillRect(wx, wy, win.w, win.h);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.fillRect(wx, wy, win.w, 1);
+          ctx.fillRect(wx, wy, 1, win.h);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.9)";
+          ctx.fillRect(wx, wy + win.h - 1, win.w, 1);
+          ctx.fillRect(wx + win.w - 1, wy, 1, win.h);
+
+          const cx = wx + win.pad;
+          const cy = wy + win.barH + win.pad;
+
+          ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
+          ctx.fillRect(cx, cy, win.contentW, win.contentH);
+          if (!win.img) {
+            ctx.fillStyle = isAttacked ? "rgba(255, 60, 60, 0.6)" : "rgba(0, 255, 0, 0.45)";
+            for (let l = 0; l < win.lines.length; l++) {
+              const ly = cy + 8 + l * 9;
+              if (ly > cy + win.contentH - 6) break;
+              ctx.fillRect(cx + 6, ly, win.lines[l] * (win.contentW - 12), 3);
+            }
+          }
+
+          if (win.img && win.img.width > 0 && win.img.height > 0) {
+            ctx.save();
+            ctx.globalAlpha = isAttacked ? 0.85 : 0.78;
+            ctx.drawImage(win.img, cx, cy, win.contentW, win.contentH);
+
+            if (isAttacked) {
+              ctx.fillStyle = "rgba(255, 20, 20, 0.42)";
+              ctx.fillRect(cx, cy, win.contentW, win.contentH);
+
+              const natW = win.img.width;
+              const natH = win.img.height;
+              if (natH > 4) {
+                for (let g = 0; g < 3; g++) {
+                  const sh = Math.max(1, Math.min(natH, 4 + Math.random() * 12));
+                  const sy = Math.max(0, Math.min(natH - sh, Math.random() * (natH - sh)));
+                  const dy = cy + (sy / natH) * win.contentH;
+                  const dh = Math.max(1, (sh / natH) * win.contentH);
+                  const dxShift = (Math.random() - 0.5) * 16;
+                  ctx.drawImage(win.img, 0, sy, natW, sh, cx + dxShift, dy, win.contentW, dh);
+                }
+              }
+            }
+            ctx.restore();
+          } else if (isAttacked) {
+            ctx.fillStyle = "rgba(255, 26, 26, 0.6)";
+            const maxAreaW = Math.max(10, win.w - 36);
+            const maxAreaH = Math.max(10, win.h - win.barH - 14);
+            for (let g = 0; g < 4; g++) {
+              const gx = wx + 8 + Math.random() * maxAreaW;
+              const gy = wy + win.barH + 6 + Math.random() * maxAreaH;
+              ctx.fillRect(gx, gy, 14 + Math.random() * 24, 4);
+            }
+          }
+
+          const titleGrad = ctx.createLinearGradient(wx, 0, wx + win.w, 0);
+          if (isAttacked) {
+            titleGrad.addColorStop(0, "rgba(128, 0, 0, 0.95)");
+            titleGrad.addColorStop(1, "rgba(255, 26, 26, 0.95)");
+          } else {
+            titleGrad.addColorStop(0, "rgba(0, 0, 128, 0.9)");
+            titleGrad.addColorStop(1, "rgba(16, 132, 208, 0.9)");
+          }
+          ctx.fillStyle = titleGrad;
+          ctx.fillRect(wx + 2, wy + 2, win.w - 4, win.barH - 3);
+
+          for (let b = 0; b < 3; b++) {
+            const bx = wx + win.w - 15 - b * 13;
+            ctx.fillStyle = "rgba(192, 192, 192, 0.95)";
+            ctx.fillRect(bx, wy + 4, 11, 10);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.9)";
+            ctx.fillRect(bx + 1, wy + 13, 10, 1);
+            ctx.fillRect(bx + 10, wy + 4, 1, 10);
+          }
+
+          ctx.font = "12px 'VT323', monospace";
+          ctx.fillStyle = "#ffffff";
+          const maxChars = Math.max(6, Math.floor((win.w - 56) / 6));
+          const label = isAttacked ? "PURGING..." : win.tag.slice(0, maxChars);
+          ctx.fillText(label, wx + 6, wy + 13);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.life -= p.decay;
+
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        if (Math.random() < 0.045) {
+          const sliceY = Math.random() * H;
+          const sliceH = 2 + Math.random() * 14;
+          ctx.fillStyle = Math.random() < 0.5 ? "rgba(255, 26, 26, 0.14)" : "rgba(0, 255, 0, 0.12)";
+          ctx.fillRect(0, sliceY, W, sliceH);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    const startScreen = document.getElementById("startScreen");
+    const appStage = document.getElementById("appStage");
+
+    const bootSplash = document.getElementById("bootSplash");
+    const SPLASH_MS = 1500;
+    bootSplash.style.setProperty("--splash-ms", `${SPLASH_MS}ms`);
+    let isBooting = false;
+
+    const BOOT_FAKE = [
+      "29/01/2037",
+      "Formar deseos carnales es como terminar de cenar sin respirar, jamás confíes en tu panorama.",
+      "El aire quema y el oxígeno ahoga, no soy un pez.",
+      "Queso con avena y leche, hermoso delirio.",
+      "Ningún pago fue tan satisfactorio como el hecho de quedarme endeudado de por vida. el remitente nunca será definido, aunque me mire al espejo.",
+      "Quédate con quienes te odian, afilarán tus pulmones con sodio.",
+      "Aun tengo la capacidad de dormir, lamentablemente.",
+      "Soy tan feliz que quiero morir."
+    ];
+
+    const TYPE_MS = 8;
+    const CHARS_PER_TICK = 14;
+    const GLITCH_MS = 280;
+    const GLITCH_STAGGER_MS = 35;
+    const GLITCH_CHARS = "█▓▒░#@$%&*<>/\\|=+01ABCDEFｱｳｶｻﾀﾅﾊﾏ";
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function esc(str) {
+      return String(str).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function stripTags(html) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      return tmp.textContent;
+    }
+
+    function scramble(text, amount) {
+      return [...text]
+        .map((ch) => (ch === " " || Math.random() > amount)
+          ? ch
+          : GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)])
+        .join("");
+    }
+
+    async function measureLatency() {
+      const samples = [];
+      const base = location.href.split("#")[0];
+      for (let i = 0; i < 3; i++) {
+        const url = `${base}${base.includes("?") ? "&" : "?"}ping=${Date.now()}${i}`;
+        const t0 = performance.now();
+        try {
+          await fetch(url, { method: "HEAD", cache: "no-store" });
+          samples.push(performance.now() - t0);
+        } catch {
+          break;
+        }
+      }
+      if (samples.length > 0) return { ms: Math.round(Math.min(...samples)), estimated: false };
+      if (navigator.connection && navigator.connection.rtt) return { ms: navigator.connection.rtt, estimated: true };
+      return null;
+    }
+    let latencyResult;
+    const latencyPromise = measureLatency();
+    latencyPromise.then((r) => { latencyResult = r; });
+    latencyPromise.finally(startKoishiLoader);
+
+    function row(label, valueHtml) {
+      return `<span class="lbl">${esc(label)} ${".".repeat(40)}</span> ${valueHtml}`;
+    }
+
+    function buildRealLines(latency) {
+      const head = [
+        { cls: "hi", html: "Codename: ForeverKomeiji" },
+        { html: "Copyright (C) 2009-2037" }
+      ];
+
+      const body = [];
+      body.push({ html: row("Sistema operativo", esc(deviceInfo.os)) });
+      body.push({ html: row("Navegador", esc(deviceInfo.browser)) });
+      body.push({ html: row("Procesador", navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} núcleos lógicos` : "no reportado") });
+
+      if (navigator.deviceMemory) {
+        const targetK = navigator.deviceMemory * 1024 * 1024;
+        body.push({ html: row("Prueba de memoria", `<span class="mem-count" data-target="${targetK}">0</span>K <span class="ok">OK</span>`) });
+      } else {
+        body.push({ html: row("Prueba de memoria", "no reportada por el navegador") });
+      }
+
+      body.push({ html: row("Gráficos", esc(deviceInfo.gpu || "no reportados")) });
+
+      const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
+      body.push({ html: row("Pantalla", `${screen.width}x${screen.height} · ${screen.colorDepth} bits · @${dpr}x`) });
+
+      const conn = navigator.connection;
+      if (!navigator.onLine) {
+        body.push({ html: row("Red", '<span class="warn">SIN CONEXIÓN</span>') });
+      } else if (conn && conn.effectiveType) {
+        const speed = conn.downlink ? ` · ~${conn.downlink} Mbps` : "";
+        body.push({ html: row("Red", `en línea · ${esc(conn.effectiveType.toUpperCase())}${speed}`) });
+      } else {
+        body.push({ html: row("Red", "en línea") });
+      }
+
+      if (latency) {
+        const cls = latency.ms < 80 ? "ok" : latency.ms < 250 ? "hi" : "warn";
+        body.push({ html: row("Latencia", `<span class="${cls}">${latency.ms} ms</span>${latency.estimated ? " (estimada)" : ""}`) });
+      } else {
+        body.push({ html: row("Latencia", '<span class="warn">sin respuesta</span>') });
+      }
+
+      let tz = "";
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
+      body.push({ html: row("Zona horaria", esc(`${tz || "?"} (${navigator.language || "?"})`)) });
+      body.push({ html: row("Aire", '<span class="warn">[ EXISTENTE ]</span>') });
+      body.push({ html: row("Estado", '<span class="warn">[ VIVO ]</span>') });
+
+      return { head, body };
+    }
+
+    function glitchAll(pairs) {
+      const items = pairs.map((x, i) => ({
+        ...x,
+        delay: i * GLITCH_STAGGER_MS,
+        realPlain: x.real ? stripTags(x.real.html) : "",
+        state: 0,
+        lastFrame: -1
+      }));
+      return new Promise((resolve) => {
+        const t0 = performance.now();
+        function step(now) {
+          const el = now - t0;
+          let pending = 0;
+          for (const it of items) {
+            if (it.state === 2) continue;
+            pending++;
+            const local = el - it.delay;
+            if (local < 0) continue;
+            if (it.state === 0) {
+              it.p.classList.add("glitch");
+              it.state = 1;
+            }
+            if (local >= GLITCH_MS) {
+              if (!it.real) it.p.remove();
+              else {
+                it.p.className = it.real.cls || "";
+                it.p.innerHTML = it.real.html;
+              }
+              it.state = 2;
+              pending--;
+              continue;
+            }
+            const frame = Math.floor(local / 30);
+            if (frame === it.lastFrame) continue;
+            it.lastFrame = frame;
+            const t = local / GLITCH_MS;
+            it.p.textContent = t < 0.5
+              ? scramble(it.fake, 0.25 + t * 1.5)
+              : scramble(it.realPlain, 1.6 - t * 1.6);
+          }
+          if (pending > 0) requestAnimationFrame(step);
+          else resolve();
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function runMemCounter() {
+      const memEl = document.querySelector("#biosLines .mem-count");
+      if (!memEl) return;
+      const target = Number(memEl.dataset.target) || 0;
+      const step = Math.max(1, Math.ceil(target / 40));
+      let memValue = 0;
+      const memTimer = setInterval(() => {
+        memValue = Math.min(target, memValue + step);
+        memEl.textContent = memValue;
+        if (memValue >= target) clearInterval(memTimer);
+      }, 25);
+    }
+
+    async function runBiosSequence() {
+      const headBox = document.getElementById("biosHeadLines");
+      const bodyBox = document.getElementById("biosLines");
+      const cursor = document.createElement("span");
+      cursor.className = "bios-cursor";
+      cursor.textContent = "█";
+
+      const fakeEls = BOOT_FAKE.map((text, i) => {
+        const p = document.createElement("p");
+        if (i === 0) p.className = "hi";
+        (i < 2 ? headBox : bodyBox).appendChild(p);
+        return p;
+      });
+
+      const textBoxes = [headBox, bodyBox];
+      const totalChars = BOOT_FAKE.reduce((n, t) => n + [...t].length, 0);
+      let typed = 0;
+
+      const nodes = fakeEls.map(() => document.createTextNode(""));
+      const lineChars = BOOT_FAKE.map((t) => [...t]);
+      const charsPerMs = CHARS_PER_TICK / TYPE_MS;
+      await new Promise((resolve) => {
+        let line = 0;
+        let col = 0;
+        let last = performance.now();
+        let budget = 0;
+        fakeEls[0].append(nodes[0], cursor);
+        function step(now) {
+          budget += (now - last) * charsPerMs;
+          last = now;
+          while (budget >= 1 && line < lineChars.length) {
+            const take = Math.min(Math.floor(budget), lineChars[line].length - col);
+            nodes[line].data += lineChars[line].slice(col, col + take).join("");
+            col += take;
+            typed += take;
+            budget -= take;
+            if (col >= lineChars[line].length) {
+              line++;
+              col = 0;
+              if (line < lineChars.length) fakeEls[line].append(nodes[line], cursor);
+            }
+          }
+          const k = typed / totalChars;
+          const dim = 1 - 0.85 * k;
+          textBoxes.forEach((b) => {
+            b.style.opacity = dim;
+          });
+          if (line < lineChars.length) requestAnimationFrame(step);
+          else resolve();
+        }
+        requestAnimationFrame(step);
+      });
+
+      cursor.remove();
+
+      const latency = latencyResult !== undefined
+        ? latencyResult
+        : (navigator.connection && navigator.connection.rtt ? { ms: navigator.connection.rtt, estimated: true } : null);
+      const real = buildRealLines(latency);
+
+      const pairs = [];
+      function pairUp(box, els, texts, lines) {
+        const n = Math.max(els.length, lines.length);
+        for (let i = 0; i < n; i++) {
+          let p = els[i];
+          if (!p) {
+            p = document.createElement("p");
+            box.appendChild(p);
+          }
+          pairs.push({ p, fake: texts[i] || "", real: lines[i] || null });
+        }
+      }
+      pairUp(headBox, fakeEls.slice(0, 2), BOOT_FAKE.slice(0, 2), real.head);
+      pairUp(bodyBox, fakeEls.slice(2), BOOT_FAKE.slice(2), real.body);
+
+      textBoxes.forEach((b) => {
+        b.style.transition = `opacity ${GLITCH_MS}ms steps(4)`;
+        b.style.opacity = "";
+      });
+      startScreen.classList.add("glitching");
+      setTimeout(() => startScreen.classList.add("calm"), GLITCH_MS / 2);
+      await glitchAll(pairs);
+      startScreen.classList.remove("glitching");
+
+      runMemCounter();
+      startScreen.classList.add("ready");
+    }
+
+    runBiosSequence();
+
+    function launchDesktop() {
+      bootSplash.classList.remove("active");
+      appStage.classList.add("started", "flashing");
+      setTimeout(() => appStage.classList.remove("flashing"), 450);
+      hasStarted = true;
+
+      resizeCanvas();
+      window.dispatchEvent(new Event("resize"));
+      startKoishiLoader();
+
+      for (let i = 0; i < 6; i++) {
+        spawnGhostWindow();
+      }
+
+      startAnimTime = performance.now();
+      prevFrameTime = startAnimTime;
+      lastSpawnTime = startAnimTime;
+      requestAnimationFrame(render);
+    }
+
+    function bootExperience() {
+      if (hasStarted || isBooting) return;
+      isBooting = true;
+
+      startAudio();
+
+      startScreen.classList.add("hidden");
+      bootSplash.classList.add("active");
+
+      setTimeout(launchDesktop, SPLASH_MS);
+    }
+
+    startScreen.addEventListener("click", bootExperience);
+    startScreen.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        bootExperience();
+      }
+    });
+  </script>
+</body>
+</html>
